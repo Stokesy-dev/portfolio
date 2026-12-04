@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A personal developer portfolio featuring selected work, experiments, and notes.">
+  <meta name="theme-color" content="#12110f">
+  <title>Soham Warad · Portfolio</title>
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem('portfolio-theme') || 'dark'; } catch {}</script>
+  <link rel="icon" href="assets/favicon.png" type="image/png">
+  <link rel="stylesheet" href="style.css">
+  <script src="profile.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body id="home">
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="reading-progress" aria-hidden="true"></div>
+  <div class="cursor-ring" aria-hidden="true"></div>
+  <div class="companion" aria-hidden="true"></div>
+  <main class="shell" id="main">
+    <header class="masthead">
+      <a href="#home" class="brand"><span data-icon="spark"></span><span>Soham Warad</span></a>
+      <a href="#contact" class="mast-contact">Contact <span data-icon="mail"></span></a>
+    </header>
+
+    <section class="hero" aria-labelledby="name">
+      <div class="cover"><div class="cover-image"></div><div class="cover-embers" aria-hidden="true"></div></div>
+      <div class="profile-tools">
+        <div class="avatar" id="avatar"><img alt="Yuta Okkotsu in a white uniform against a black background" width="120" height="120" src="assets/yuta-okkotsu-pinterest.jpg"></div>
+        <div class="avatar-actions">
+          <button class="icon-button" id="avatar-switch" type="button" aria-label="Switch avatar style" aria-pressed="false" title="Switch avatar style" data-icon="spark"></button>
+          <button class="icon-button" id="motion-switch" type="button" aria-label="Pause animations" aria-pressed="false" title="Pause animations" data-icon="pause"></button>
+        <button class="icon-button" id="sound-switch" type="button" aria-label="Enable interaction sounds" aria-pressed="false" title="Enable interaction sounds" data-icon="mute"></button>
+        </div>
+        <p class="location" id="location" hidden></p>
+      </div>
+      <div class="intro">
+        <h1 id="name">Soham Warad</h1>
+        <p class="role-line"><span id="role" aria-hidden="true">Software Engineering &amp; AI</span><span class="sr-only" id="role-accessible">Software Engineering &amp; AI</span></p>
+        <p class="bio" id="bio">A home for your projects, experiments, and the things you build along the way.</p>
+        <ul class="socials" id="socials" aria-label="Social profiles" hidden></ul>
+      </div>
+    </section>
+
+    <section class="section reveal" id="stack" aria-labelledby="stack-title">
+      <div class="section-heading"><h2 id="stack-title">Tech stack</h2><span data-icon="code"></span></div>
+      <div class="ticker"><div class="ticker-track" id="stack-track"></div></div>
+      <p class="sample-note" id="stack-note" hidden>Sample tools</p>
+    </section>
+
+    <section class="section reveal" id="projects" aria-labelledby="projects-title">
+      <div class="section-heading">
+        <h2 id="projects-title">Selected work</h2>
+        <div class="view-switch" role="group" aria-label="Project layout">
+          <button type="button" data-view="grid" data-icon="grid" aria-label="Grid view" aria-pressed="true" title="Grid view"></button>
+          <button type="button" data-view="list" data-icon="list" aria-label="List view" aria-pressed="false" title="List view"></button>
+        </div>
+      </div>
+      <div class="project-grid" id="project-grid"></div>
+    </section>
+
+    <section class="section reveal" id="education" aria-labelledby="education-title" hidden>
+      <div class="section-heading"><h2 id="education-title">Education</h2><span data-icon="school"></span></div>
+      <div id="education-items"></div>
+      <div id="resume-slot"><p class="muted">Résumé coming soon.</p></div>
+    </section>
+
+    <section class="section reveal" id="experience" aria-labelledby="experience-title" hidden>
+      <div class="section-heading"><h2 id="experience-title">Experience</h2><span data-icon="briefcase"></span></div>
+      <div id="experience-items"></div>
+    </section>
+
+    <section class="section reveal" id="writing" aria-labelledby="writing-title" hidden>
+      <div class="section-heading"><h2 id="writing-title">Writing</h2><span data-icon="book"></span></div>
+      <div id="writing-items"></div>
+    </section>
+
+    <section class="section contact reveal" id="contact" aria-labelledby="contact-title">
+      <div class="section-heading"><h2 id="contact-title">Let’s talk</h2><span data-icon="mail"></span></div>
+      <div id="contact-method"><p class="muted">Contact details coming soon.</p></div>
+    </section>
+    <footer class="footer"><span id="footer-name">Personal portfolio</span><a href="#home">Back to top</a></footer>
+  </main>
+
+  <nav class="dock" aria-label="Main navigation">
+    <a href="#home" data-icon="home" aria-label="Home" data-label="Home" aria-current="location"></a>
+    <a href="#projects" data-icon="folder" aria-label="Projects" data-label="Projects"></a>
+    <a href="#education" data-icon="school" aria-label="Education" data-label="Education" hidden></a>
+    <a href="#experience" data-icon="briefcase" aria-label="Experience" data-label="Experience" hidden></a>
+    <a href="#writing" data-icon="book" aria-label="Writing" data-label="Writing" hidden></a>
+    <a href="#contact" data-icon="mail" aria-label="Contact" data-label="Contact"></a>
+    <button type="button" id="companion-toggle" data-icon="cat" aria-label="Toggle pixel cat" data-label="Pixel cat" aria-pressed="false"></button>
+    <span class="dock-divider" aria-hidden="true"></span>
+    <button type="button" id="theme-toggle" data-icon="sun" aria-label="Toggle theme" data-label="Theme (D)" aria-pressed="false"></button>
+  </nav>
+
+  <dialog id="project-dialog"><div class="dialog-inner"><button type="button" class="icon-button close-dialog" aria-label="Close project" data-icon="close" autofocus></button><p class="dialog-type"></p><h2 class="dialog-title"></h2><p class="dialog-description"></p><ul class="tags"></ul><div class="dialog-links"></div></div></dialog>
+</body>
+</html>

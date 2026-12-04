@@ -1,0 +1,444 @@
+"use strict";
+
+const profile = window.portfolio;
+const root = document.documentElement;
+const $ = (selector) => document.querySelector(selector);
+const $$ = (selector) => [...document.querySelectorAll(selector)];
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
+
+const icons = {
+  activity: '<path d="M2 12h5l3-7 4 14 3-7h5"/>',
+  spark: '<path d="M12 2l2.7 7.3L22 12l-7.3 2.7L12 22l-2.7-7.3L2 12l7.3-2.7L12 2Z"/>',
+  home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-8h6v8"/>',
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
+  book: '<path d="M12 6v15m0-15C9 4 6 4 3 5v14c3-1 6-1 9 2 3-3 6-3 9-2V5c-3-1-6-1-9 1Z"/>',
+  briefcase: '<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 13h18m-9 0v2"/>',
+  school: '<path d="m2 9 10-5 10 5-10 5-10-5Zm4 2v6c3 3 9 3 12 0v-6m4-2v6"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  cat: '<path d="M4 12V4l5 4a12 12 0 0 1 6 0l5-4v8a8 8 0 0 1-16 0Zm5 1v.1m6-.1v.1m-4 3h2"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1m0-14-1 1M6 18l-1 1"/>',
+  moon: '<path d="M20 15A8 8 0 0 1 9 4a8.5 8.5 0 1 0 11 11Z"/>',
+  code: '<path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18"/>',
+  grid: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>',
+  list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.1M4 12h.1M4 18h.1"/>',
+  pause: '<path d="M9 5v14m6-14v14"/>',
+  play: '<path d="m9 5 11 7-11 7Z"/>',
+  close: '<path d="m6 6 12 12M18 6 6 18"/>',
+  github: '<path d="M9 19c-3 1-3-1-4-1m10 4v-3.2c0-.8-.3-1.4-.8-1.8 3-.3 5.8-1.4 5.8-6A5 5 0 0 0 18.7 8 5 5 0 0 0 18.5 4S17.4 3.7 15 5a12 12 0 0 0-6 0C6.6 3.7 5.5 4 5.5 4a5 5 0 0 0-.2 4A5 5 0 0 0 4 11c0 4.6 2.8 5.7 5.8 6-.5.4-.8 1-.8 1.8V22"/>',
+  linkedin: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v6m0-9v.1m4 9v-6m0 2a2.5 2.5 0 0 1 5 0v4"/>',
+  x: '<path d="M4 4h4l12 16h-4L4 4Zm15 0-6 7m-2 2-7 7"/>',
+  volume: '<path d="M4 9h4l4-4v14l-4-4H4Zm12 0a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/>',
+  mute: '<path d="M4 9h4l4-4v14l-4-4H4Zm12 1 5 5m0-5-5 5"/>'
+};
+
+function icon(name) {
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (icons[name] || icons.spark) + '</svg>';
+}
+
+function make(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text) element.textContent = text;
+  return element;
+}
+
+function addLink(parent, label, url, iconName) {
+  const link = make("a", "pill-link");
+  link.href = url;
+  if (iconName) link.innerHTML = icon(iconName);
+  link.append(document.createTextNode(label));
+  parent.append(link);
+  return link;
+}
+
+function remember(key, value) {
+  try { localStorage.setItem(key, value); } catch {}
+}
+
+function previous(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+
+function updatePressed(button, value, label, iconName) {
+  button.setAttribute("aria-pressed", String(value));
+  if (label) {
+    button.setAttribute("aria-label", label);
+    button.title = label;
+  }
+  if (iconName) button.innerHTML = icon(iconName);
+}
+
+$$("[data-icon]").forEach((node) => { node.innerHTML = icon(node.dataset.icon); });
+const displayName = profile.name || "Your Name";
+$("#name").textContent = displayName;
+$("#footer-name").textContent = profile.name || "Personal portfolio";
+if (profile.name) document.title = displayName + " · Portfolio";
+if (profile.bio) {
+  $("#bio").textContent = profile.bio;
+  $('meta[name="description"]').content = profile.bio;
+}
+if (profile.location) {
+  $("#location").textContent = profile.location;
+  $("#location").hidden = false;
+}
+
+const role = $("#role");
+const roles = profile.roles.filter(Boolean);
+let roleIndex = 0;
+if (roles.length) {
+  role.textContent = roles[0];
+  $("#role-accessible").textContent = roles[0];
+}
+if (roles.length > 1) {
+  setInterval(() => {
+    if (reducedMotion.matches || root.classList.contains("art-paused") || document.hidden) return;
+    roleIndex = (roleIndex + 1) % roles.length;
+    role.textContent = roles[roleIndex];
+    role.classList.remove("changing");
+    requestAnimationFrame(() => requestAnimationFrame(() => role.classList.add("changing")));
+  }, 3000);
+}
+
+const coverImage = $(".cover-image");
+coverImage.style.backgroundImage = "url(" + JSON.stringify(profile.artwork.cover) + ")";
+const avatar = $("#avatar");
+const avatarImage = $("#avatar img");
+avatarImage.src = profile.artwork.avatar;
+avatarImage.alt = profile.artwork.avatarAlt;
+let alternate = false;
+$("#avatar-switch").addEventListener("click", () => {
+  alternate = !alternate;
+  if (profile.artwork.alternateAvatar) {
+    avatarImage.src = alternate ? profile.artwork.alternateAvatar : profile.artwork.avatar;
+  } else {
+    avatar.classList.toggle("mono", alternate);
+  }
+  avatar.classList.remove("switching");
+  requestAnimationFrame(() => avatar.classList.add("switching"));
+  updatePressed($("#avatar-switch"), alternate, alternate ? "Restore original avatar style" : "Switch avatar style");
+});
+
+const motionButton = $("#motion-switch");
+function setArtworkMotion(paused) {
+  root.classList.toggle("art-paused", paused);
+  updatePressed(motionButton, paused, paused ? "Resume animations" : "Pause animations", paused ? "play" : "pause");
+}
+motionButton.addEventListener("click", () => {
+  const paused = !root.classList.contains("art-paused");
+  setArtworkMotion(paused);
+  remember("portfolio-artwork-paused", String(paused));
+});
+setArtworkMotion(previous("portfolio-artwork-paused") === "true");
+
+const soundButton = $("#sound-switch");
+let sound = false;
+let audioContext;
+soundButton.addEventListener("click", () => {
+  sound = !sound;
+  if (sound && window.AudioContext) {
+    audioContext ||= new AudioContext();
+    audioContext.resume().catch(() => {});
+  }
+  updatePressed(soundButton, sound, sound ? "Mute interaction sounds" : "Enable interaction sounds", sound ? "volume" : "mute");
+});
+document.addEventListener("click", (event) => {
+  if (!sound || audioContext?.state !== "running" || !event.target.closest("button, a")) return;
+  const tone = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+  const start = audioContext.currentTime;
+  tone.frequency.setValueAtTime(470, start);
+  tone.frequency.exponentialRampToValueAtTime(230, start + .09);
+  gain.gain.setValueAtTime(.045, start);
+  gain.gain.exponentialRampToValueAtTime(.001, start + .09);
+  tone.connect(gain).connect(audioContext.destination);
+  tone.start(start);
+  tone.stop(start + .1);
+});
+
+for (let index = 0; index < 18; index++) {
+  const ember = make("span", "ember");
+  ember.style.setProperty("--left", (index * 53 % 101) + "%");
+  ember.style.setProperty("--size", (1 + index % 4) + "px");
+  ember.style.setProperty("--period", (6 + index % 7) + "s");
+  ember.style.setProperty("--delay", (-index * .79) + "s");
+  ember.style.setProperty("--wind", (44 + index % 7 * 9) + "px");
+  $(".cover-embers").append(ember);
+}
+
+for (const item of profile.socials) {
+  const wrapper = make("li");
+  addLink(wrapper, item.label, item.url, item.icon);
+  $("#socials").append(wrapper);
+}
+if (profile.email) {
+  const wrapper = make("li");
+  addLink(wrapper, "Email", "mailto:" + profile.email, "mail");
+  $("#socials").append(wrapper);
+}
+$("#socials").hidden = !$("#socials").children.length;
+
+const stackColors = ["#83b8f8", "#c195ed", "#e8a873", "#90cbaa", "#eac669"];
+const ticker = $("#stack-track");
+const stackSet = make("ul", "ticker-set");
+profile.stack.forEach((item, index) => {
+  const chip = make("li", "", item);
+  chip.style.setProperty("--chip", stackColors[index % stackColors.length]);
+  stackSet.append(chip);
+});
+const stackCopy = stackSet.cloneNode(true);
+stackCopy.setAttribute("aria-hidden", "true");
+ticker.append(stackSet, stackCopy);
+$("#stack").hidden = !profile.stack.length;
+$("#stack-note").hidden = !profile.sampleStack;
+new ResizeObserver(() => {
+  ticker.classList.toggle("still", stackSet.offsetWidth <= ticker.parentElement.clientWidth);
+}).observe(ticker.parentElement);
+
+function renderTags(list, items) {
+  list.replaceChildren(...(items || []).map((item) => make("li", "", item)));
+  list.hidden = !list.children.length;
+}
+
+const projectGrid = $("#project-grid");
+const dialog = $("#project-dialog");
+const projectLinks = dialog.querySelector(".dialog-links");
+let projectTrigger;
+function openProject(project, trigger) {
+  projectTrigger = trigger;
+  dialog.querySelector(".dialog-title").textContent = project.title;
+  dialog.querySelector(".dialog-type").textContent = [project.category, project.sample ? "Sample project" : ""].filter(Boolean).join(" · ");
+  dialog.querySelector(".dialog-description").textContent = project.details || project.description;
+  renderTags(dialog.querySelector(".tags"), project.stack);
+  projectLinks.replaceChildren();
+  if (project.url) addLink(projectLinks, "Open project", project.url);
+  if (project.repository) addLink(projectLinks, "Source code", project.repository, "github");
+  projectLinks.hidden = !projectLinks.children.length;
+  dialog.showModal();
+}
+$(".close-dialog").addEventListener("click", () => dialog.close());
+dialog.addEventListener("click", (event) => {
+  if (event.target === dialog) dialog.close();
+});
+dialog.addEventListener("close", () => projectTrigger?.focus());
+profile.projects.forEach((project) => {
+  const article = make("article", "project-card");
+  const art = make("div", "project-art");
+  art.classList.add(project.art || "violet");
+  art.setAttribute("aria-hidden", "true");
+  if (project.image) {
+    const image = make("img");
+    image.src = project.image;
+    image.alt = "";
+    image.loading = "lazy";
+    art.append(image);
+  } else {
+    art.innerHTML = icon(project.icon || (project.art === "amber" ? "book" : "code"));
+  }
+
+  const body = make("div", "project-body");
+  const heading = make("h3");
+  const trigger = make("button", "", project.title);
+  trigger.type = "button";
+  trigger.setAttribute("aria-haspopup", "dialog");
+  trigger.addEventListener("click", () => openProject(project, trigger));
+  heading.append(trigger);
+  body.append(make("p", "meta", project.sample ? "Sample project · " + project.category : project.category), heading, make("p", "", project.description));
+  const tags = make("ul", "tags");
+  renderTags(tags, project.stack);
+  body.append(tags);
+  article.append(art, body);
+  projectGrid.append(article);
+});
+if (!profile.projects.length) projectGrid.append(make("p", "muted", "Projects coming soon."));
+dialog.setAttribute("aria-labelledby", "dialog-project-name");
+dialog.querySelector(".dialog-title").id = "dialog-project-name";
+
+const viewButtons = $$("[data-view]");
+function setView(view) {
+  projectGrid.classList.toggle("list-view", view === "list");
+  viewButtons.forEach((button) => updatePressed(button, button.dataset.view === view));
+}
+setView(previous("portfolio-project-view") === "list" ? "list" : "grid");
+viewButtons.forEach((button) => button.addEventListener("click", () => {
+  setView(button.dataset.view);
+  remember("portfolio-project-view", button.dataset.view);
+}));
+
+for (const [section, entries] of [["education", profile.education], ["experience", profile.experience], ["writing", profile.writing]]) {
+  if (!entries?.length) continue;
+  $("#" + section).hidden = false;
+  $('.dock a[href="#' + section + '"]').hidden = false;
+  for (const entry of entries) {
+    const item = make(entry.url ? "article" : "details", "entry");
+    const title = [entry.role || entry.title, entry.organization, entry.dates].filter(Boolean).join(" · ");
+    if (entry.url) addLink(item, title, entry.url, "book");
+    else item.append(make("summary", "", title));
+    item.append(make("p", "muted", entry.description || entry.summary));
+    $("#" + section + "-items").append(item);
+  }
+}
+
+const contact = $("#contact-method");
+if (profile.email || profile.resume || profile.socials.length) contact.replaceChildren();
+if (profile.email) addLink(contact, "Email me", "mailto:" + profile.email, "mail");
+for (const item of profile.socials) addLink(contact, item.label, item.url, item.icon);
+const resume = $("#resume-slot");
+if (profile.resume) {
+  resume.replaceChildren();
+  addLink(resume, "View résumé", profile.resume, "briefcase");
+}
+
+const themeButton = $("#theme-toggle");
+function syncTheme() {
+  const isLight = root.dataset.theme === "light";
+  updatePressed(themeButton, isLight, isLight ? "Switch to dark mode" : "Switch to light mode", isLight ? "moon" : "sun");
+  $('meta[name="theme-color"]').content = isLight ? "#faf4eb" : "#12110f";
+}
+let themeRipple;
+function toggleTheme(event) {
+  root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+  remember("portfolio-theme", root.dataset.theme);
+  syncTheme();
+
+  if (reducedMotion.matches) return;
+  const bounds = themeButton.getBoundingClientRect();
+  const x = event?.clientX || bounds.left + bounds.width / 2;
+  const y = event?.clientY || bounds.top + bounds.height / 2;
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  themeRipple?.remove();
+  const ripple = make("span", "theme-ripple");
+  themeRipple = ripple;
+  ripple.setAttribute("aria-hidden", "true");
+  ripple.style.setProperty("--theme-x", x + "px");
+  ripple.style.setProperty("--theme-y", y + "px");
+  document.body.append(ripple);
+  ripple.animate({
+    clipPath: ["circle(0px at " + x + "px " + y + "px)", "circle(" + radius + "px at " + x + "px " + y + "px)"],
+    opacity: [.26, 0]
+  }, { duration: 490, easing: "ease-out" }).finished.then(() => ripple.remove()).catch(() => ripple.remove());
+}
+
+syncTheme();
+themeButton.addEventListener("click", toggleTheme);
+document.addEventListener("keydown", (event) => {
+  if (event.key.toLowerCase() === "d" && !event.altKey && !event.ctrlKey && !event.metaKey && !event.repeat && !dialog.open &&
+      !event.target.closest?.("input, textarea, select, [contenteditable]")) toggleTheme();
+});
+
+root.classList.add("js-motion");
+const observer = new IntersectionObserver((entries) => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    entry.target.classList.add("visible");
+    observer.unobserve(entry.target);
+  }
+}, { threshold: .06 });
+$$(".reveal").filter((node) => !node.hidden).forEach((node) => observer.observe(node));
+
+const progress = $(".reading-progress");
+const dock = $(".dock");
+const dockLinks = $$(".dock a").filter((link) => !link.hidden);
+function updateReadingState() {
+  const max = root.scrollHeight - innerHeight;
+  progress.style.setProperty("--read", String(max > 0 ? Math.min(1, scrollY / max) : 0));
+  let active = dockLinks[0];
+  for (const link of dockLinks.slice(1)) {
+    if (document.querySelector(link.hash).getBoundingClientRect().top < innerHeight * .47) active = link;
+  }
+  if (max > 0 && scrollY >= max - 4) active = dockLinks.at(-1);
+  for (const link of dockLinks) {
+    if (link === active) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  }
+}
+addEventListener("scroll", updateReadingState, { passive: true });
+addEventListener("resize", updateReadingState);
+updateReadingState();
+
+function clearDockMotion() {
+  for (const item of dock.querySelectorAll("a, button")) {
+    item.style.removeProperty("--grow");
+    item.style.removeProperty("--lift");
+  }
+}
+dock.addEventListener("pointermove", (event) => {
+  if (event.pointerType !== "mouse" || reducedMotion.matches) return;
+  for (const item of dock.querySelectorAll("a:not([hidden]), button")) {
+    const itemCenter = dock.getBoundingClientRect().left + item.offsetLeft + item.offsetWidth / 2;
+    const focus = Math.max(0, 1 - Math.abs(event.clientX - itemCenter) / 82);
+    item.style.setProperty("--grow", 1 + focus * .15);
+    item.style.setProperty("--lift", -focus * 7 + "px");
+  }
+});
+dock.addEventListener("pointerleave", clearDockMotion);
+avatar.addEventListener("pointermove", (event) => {
+  if (event.pointerType !== "mouse" || reducedMotion.matches || root.classList.contains("art-paused")) return;
+  const box = avatar.getBoundingClientRect();
+  avatar.style.setProperty("--tilt-x", (.5 - (event.clientY - box.top) / box.height) * 13 + "deg");
+  avatar.style.setProperty("--tilt-y", ((event.clientX - box.left) / box.width - .5) * 13 + "deg");
+});
+avatar.addEventListener("pointerleave", () => {
+  avatar.style.removeProperty("--tilt-x");
+  avatar.style.removeProperty("--tilt-y");
+});
+
+const pointer = $(".cursor-ring");
+const cat = $(".companion");
+const catButton = $("#companion-toggle");
+let mouseX = 0, mouseY = 0, cursorX = 0, cursorY = 0, catX = 24, catY = 24;
+let pointerSeen = false;
+let catEnabled = false;
+let frame = 0;
+function animatePointer() {
+  frame = 0;
+  if (!pointerSeen || reducedMotion.matches || !finePointer.matches) return;
+  cursorX += (mouseX - cursorX) * .22;
+  cursorY += (mouseY - cursorY) * .22;
+  pointer.style.transform = "translate3d(" + cursorX + "px," + cursorY + "px,0) translate(-50%,-50%)";
+  const catTargetX = Math.min(innerWidth - 26, Math.max(6, mouseX - 32));
+  const catTargetY = Math.min(innerHeight - 22, mouseY + 24);
+  if (catEnabled) {
+    catX += (catTargetX - catX) * .035;
+    catY += (catTargetY - catY) * .035;
+    cat.style.transform = "translate3d(" + catX + "px," + catY + "px,0)";
+  }
+  if (Math.hypot(mouseX - cursorX, mouseY - cursorY) > .2 ||
+      (catEnabled && Math.hypot(catTargetX - catX, catTargetY - catY) > .3)) frame = requestAnimationFrame(animatePointer);
+}
+function syncPointerOptions() {
+  const allowPointer = finePointer.matches && !reducedMotion.matches;
+  catButton.hidden = !allowPointer;
+  cat.classList.toggle("active", allowPointer && catEnabled);
+  if (!allowPointer) {
+    pointerSeen = false;
+    pointer.classList.remove("active");
+    clearDockMotion();
+  }
+}
+catButton.addEventListener("click", () => {
+  catEnabled = !catEnabled;
+  updatePressed(catButton, catEnabled);
+  syncPointerOptions();
+  if (!frame) frame = requestAnimationFrame(animatePointer);
+});
+finePointer.addEventListener("change", syncPointerOptions);
+reducedMotion.addEventListener("change", syncPointerOptions);
+syncPointerOptions();
+document.addEventListener("pointermove", (event) => {
+  if (event.pointerType !== "mouse" || !finePointer.matches || reducedMotion.matches) return;
+  mouseX = event.clientX;
+  mouseY = event.clientY;
+  if (!pointerSeen) {
+    cursorX = mouseX;
+    cursorY = mouseY;
+    pointerSeen = true;
+  }
+  pointer.classList.add("active");
+  pointer.classList.toggle("over-target", Boolean(event.target.closest("button, a, summary")));
+  if (!frame) frame = requestAnimationFrame(animatePointer);
+});
+document.documentElement.addEventListener("pointerleave", () => {
+  pointerSeen = false;
+  pointer.classList.remove("active");
+});
