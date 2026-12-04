@@ -20,8 +20,9 @@ const icons = {
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1m0-14-1 1M6 18l-1 1"/>',
   moon: '<path d="M20 15A8 8 0 0 1 9 4a8.5 8.5 0 1 0 11 11Z"/>',
   code: '<path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18"/>',
-  grid: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>',
-  list: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.1M4 12h.1M4 18h.1"/>',
+  search: '<circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/>',
+  document: '<path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/>',
+  chart: '<path d="M4 4v16h16M8 16v-3m4 3V9m4 7V6"/>',
   pause: '<path d="M9 5v14m6-14v14"/>',
   play: '<path d="m9 5 11 7-11 7Z"/>',
   close: '<path d="m6 6 12 12M18 6 6 18"/>',
@@ -203,17 +204,32 @@ function renderTags(list, items) {
 const projectGrid = $("#project-grid");
 const dialog = $("#project-dialog");
 const projectLinks = dialog.querySelector(".dialog-links");
+const dialogBenchmark = $("#dialog-benchmark");
 let projectTrigger;
+
+function renderBenchmark(container, benchmark) {
+  container.replaceChildren();
+  container.hidden = !benchmark;
+  if (benchmark) {
+    container.append(make("strong", "", "Retrieval benchmark"), make("p", "", benchmark));
+  }
+}
+
+function addProjectRepository(container, project) {
+  const link = addLink(container, "GitHub", project.repository, "github");
+  link.setAttribute("aria-label", project.title + " on GitHub");
+}
+
 function openProject(project, trigger) {
   projectTrigger = trigger;
   dialog.querySelector(".dialog-title").textContent = project.title;
-  dialog.querySelector(".dialog-type").textContent = [project.category, project.sample ? "Sample project" : ""].filter(Boolean).join(" · ");
+  dialog.querySelector(".dialog-type").textContent = project.category;
   dialog.querySelector(".dialog-description").textContent = project.details || project.description;
+  renderBenchmark(dialogBenchmark, project.benchmark);
   renderTags(dialog.querySelector(".tags"), project.stack);
   projectLinks.replaceChildren();
-  if (project.url) addLink(projectLinks, "Open project", project.url);
-  if (project.repository) addLink(projectLinks, "Source code", project.repository, "github");
-  projectLinks.hidden = !projectLinks.children.length;
+  addProjectRepository(projectLinks, project);
+  if (project.demo) addLink(projectLinks, "Demo", project.demo);
   dialog.showModal();
 }
 $(".close-dialog").addEventListener("click", () => dialog.close());
@@ -223,17 +239,24 @@ dialog.addEventListener("click", (event) => {
 dialog.addEventListener("close", () => projectTrigger?.focus());
 profile.projects.forEach((project) => {
   const article = make("article", "project-card");
-  const art = make("div", "project-art");
+  const art = make("figure", "project-art");
   art.classList.add(project.art || "violet");
-  art.setAttribute("aria-hidden", "true");
   if (project.image) {
     const image = make("img");
     image.src = project.image;
-    image.alt = "";
+    image.alt = project.imageAlt || "";
     image.loading = "lazy";
     art.append(image);
   } else {
-    art.innerHTML = icon(project.icon || (project.art === "amber" ? "book" : "code"));
+    const steps = make("ol", "architecture-steps");
+    steps.setAttribute("role", "list");
+    for (const step of project.architecture) {
+      const node = make("li");
+      node.innerHTML = icon(step.icon);
+      node.append(make("span", "", step.label));
+      steps.append(node);
+    }
+    art.append(make("figcaption", "architecture-label", "Architecture"), steps);
   }
 
   const body = make("div", "project-body");
@@ -243,27 +266,35 @@ profile.projects.forEach((project) => {
   trigger.setAttribute("aria-haspopup", "dialog");
   trigger.addEventListener("click", () => openProject(project, trigger));
   heading.append(trigger);
-  body.append(make("p", "meta", project.sample ? "Sample project · " + project.category : project.category), heading, make("p", "", project.description));
+  body.append(make("p", "project-category", project.category), heading, make("p", "project-description", project.description));
+  if (project.benchmark) {
+    const benchmark = make("div", "project-benchmark");
+    renderBenchmark(benchmark, project.benchmark);
+    body.append(benchmark);
+  }
   const tags = make("ul", "tags");
   renderTags(tags, project.stack);
-  body.append(tags);
+  const actions = make("div", "project-actions");
+  addProjectRepository(actions, project);
+  if (project.demo) addLink(actions, "Demo", project.demo);
+  body.append(tags, actions);
   article.append(art, body);
   projectGrid.append(article);
 });
 if (!profile.projects.length) projectGrid.append(make("p", "muted", "Projects coming soon."));
-dialog.setAttribute("aria-labelledby", "dialog-project-name");
-dialog.querySelector(".dialog-title").id = "dialog-project-name";
 
-const viewButtons = $$("[data-view]");
-function setView(view) {
-  projectGrid.classList.toggle("list-view", view === "list");
-  viewButtons.forEach((button) => updatePressed(button, button.dataset.view === view));
+const projectList = $("#project-list");
+$("#more-projects").hidden = !profile.moreProjects.length;
+for (const project of profile.moreProjects) {
+  const row = make("li", "project-row");
+  const summary = make("div", "project-summary");
+  summary.append(make("h3", "", project.title), make("p", "project-description", project.description));
+  const links = make("div", "project-row-links");
+  links.append(make("span", "project-category", project.category));
+  addProjectRepository(links, project);
+  row.append(summary, links);
+  projectList.append(row);
 }
-setView(previous("portfolio-project-view") === "list" ? "list" : "grid");
-viewButtons.forEach((button) => button.addEventListener("click", () => {
-  setView(button.dataset.view);
-  remember("portfolio-project-view", button.dataset.view);
-}));
 
 for (const [section, entries] of [["education", profile.education], ["experience", profile.experience], ["writing", profile.writing]]) {
   if (!entries?.length) continue;

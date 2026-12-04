@@ -20,45 +20,95 @@ window.portfolio = {
   stack: ["Python", "TypeScript", "React", "Node.js", "FastAPI", "PostgreSQL", "FAISS", "PyTorch", "Docker", "Git"],
   projects: [
     {
-      title: "CpCoach",
-      category: "Competitive programming",
+      title: "CloudForge",
+      category: "Backend / DevOps",
+      art: "blue",
+      architecture: [
+        { label: "Trusted repo", icon: "github" },
+        { label: "Docker build", icon: "code" },
+        { label: "Container and logs", icon: "activity" }
+      ],
+      description: "A local deployment platform that builds Docker images from trusted GitHub repos, starts and stops containers, and tracks build and deployment logs.",
+      stack: ["FastAPI", "Docker", "MySQL", "React"],
+      repository: "https://github.com/Stokesy-dev/Cloudforge"
+    },
+    {
+      title: "CPCoach",
+      category: "Full Stack",
       art: "violet",
-      icon: "code",
-      description: "An AI coach that analyzes Codeforces performance and adjusts practice difficulty to target weak areas.",
-      details: "CpCoach uses a programmer’s Codeforces history to identify weak areas and adapt the difficulty of practice problems. It gives competitive programmers a way to focus their practice on topics that need more work.",
-      stack: ["TypeScript", "React", "Node.js", "Prisma"],
+      architecture: [
+        { label: "Codeforces API", icon: "code" },
+        { label: "Topic analysis", icon: "activity" },
+        { label: "Problem picks", icon: "book" }
+      ],
+      description: "A competitive programming coach that analyzes Codeforces submissions, identifies weak topics, and recommends unsolved problems at an appropriate difficulty.",
+      stack: ["React", "TypeScript", "Express", "Codeforces API"],
       repository: "https://github.com/Stokesy-dev/cp-coach"
     },
     {
-      title: "AI Career Consultant",
-      category: "Career recommendations",
-      art: "amber",
-      icon: "briefcase",
-      description: "Ranks career paths using your skills, interests, and goals, then suggests practical next steps.",
-      details: "The Express gateway passes a user profile to FastAPI for ranked career recommendations, reasoning, skill gaps, and a 30-day plan. Recommendations can run through a local Ollama model or a transparent scoring fallback.",
-      stack: ["Express", "FastAPI", "Ollama", "Docker"],
-      repository: "https://github.com/Stokesy-dev/ai-career-consultant"
-    },
-    {
-      title: "RefBot RAG",
-      category: "Retrieval-augmented generation",
+      title: "RefBot",
+      category: "Applied AI / RAG",
       art: "green",
-      icon: "book",
-      description: "A football rules Q&A bot that answers from the IFAB Laws of the Game and cites the relevant pages.",
-      details: "RefBot splits the rulebook along its structure, retrieves relevant passages with FAISS, and generates answers using Llama through Groq. Page-level citations let readers verify an answer against the rulebook.",
-      stack: ["Python", "FAISS", "Groq"],
+      architecture: [
+        { label: "IFAB 2024/25", icon: "book" },
+        { label: "Hybrid search", icon: "search" },
+        { label: "Cited answer", icon: "document" }
+      ],
+      description: "A football rulebook assistant that answers from the IFAB Laws of the Game 2024/25 with page-level citations.",
+      benchmark: "Hybrid search retrieved all required evidence for 20/26 in-scope questions, compared with 17/26 using dense FAISS alone at the same context budget.",
+      stack: ["Python", "FAISS", "Groq", "RAG"],
       repository: "https://github.com/Stokesy-dev/refbot-rag"
     },
     {
-      title: "Real-Time Order Tracking",
-      category: "Backend engineering",
-      art: "blue",
-      icon: "activity",
-      description: "A live order dashboard that pushes PostgreSQL updates to the browser without client polling.",
-      details: "The backend listens for PostgreSQL notifications and streams order changes to clients over Server-Sent Events. This project shows how database events can drive live interfaces.",
-      stack: ["Node.js", "Express", "PostgreSQL", "SSE"],
-      url: "https://orders-realtime.onrender.com",
+      title: "Financial KPI Intelligence",
+      category: "Data / ML",
+      art: "amber",
+      architecture: [
+        { label: "Synthetic data", icon: "document" },
+        { label: "Forecast models", icon: "activity" },
+        { label: "SHAP and anomalies", icon: "chart" }
+      ],
+      description: "A dashboard that compares forecasting models, detects anomalies, and uses SHAP to explain forecasts on synthetic business data.",
+      stack: ["Python", "Prophet", "ARIMA", "SHAP"],
+      repository: "https://github.com/Stokesy-dev/Financial-kpi"
+    }
+  ],
+  moreProjects: [
+    {
+      title: "Pune Metro Ticketing System",
+      category: "Full Stack",
+      description: "A React and Flask booking MVP with a MySQL schema and a transactional booking flow.",
+      repository: "https://github.com/Stokesy-dev/pune-metro-ticketing-system"
+    },
+    {
+      title: "Real-Time Orders",
+      category: "Backend",
+      description: "PostgreSQL LISTEN/NOTIFY and server-sent events push order updates without client polling.",
       repository: "https://github.com/Stokesy-dev/Atypical-Assignment"
+    },
+    {
+      title: "RepoPulse",
+      category: "Developer Tools",
+      description: "A FastAPI service that syncs GitHub issues and filters them for triage.",
+      repository: "https://github.com/Stokesy-dev/RepoPulse"
+    },
+    {
+      title: "Star Wars Character Network Analysis",
+      category: "Data Visualization",
+      description: "An interactive graph of character relationships with centrality and community detection.",
+      repository: "https://github.com/Stokesy-dev/character-network-analysis"
+    },
+    {
+      title: "Parkinson’s UPDRS Estimator",
+      category: "ML Research",
+      description: "A research prototype that compares voice-feature regression models using splits by subject.",
+      repository: "https://github.com/Stokesy-dev/Parkinson-s-UPDRS-Severity-Estimator"
+    },
+    {
+      title: "Intelligent OCR",
+      category: "Computer Vision",
+      description: "Digitizes document images with OpenCV preprocessing, Tesseract OCR, and entity extraction.",
+      repository: "https://github.com/Stokesy-dev/intelligent-ocr-digitalization"
     }
   ],
   education: [{

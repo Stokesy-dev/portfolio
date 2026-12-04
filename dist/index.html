@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#12110f">
   <title>Soham Warad · Portfolio</title>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('portfolio-theme') || 'dark'; } catch {}</script>
-  <link rel="icon" href="assets/favicon.png" type="image/png">
+  <link rel="icon" href="assets/favicon.png?v=yuta" type="image/png" sizes="64x64">
   <link rel="stylesheet" href="style.css">
   <script src="profile.js" defer></script>
   <script src="app.js" defer></script>
@@ -48,16 +48,16 @@
       <p class="sample-note" id="stack-note" hidden>Sample tools</p>
     </section>
 
-    <section class="section reveal" id="projects" aria-labelledby="projects-title">
-      <div class="section-heading">
-        <h2 id="projects-title">Selected work</h2>
-        <div class="view-switch" role="group" aria-label="Project layout">
-          <button type="button" data-view="grid" data-icon="grid" aria-label="Grid view" aria-pressed="true" title="Grid view"></button>
-          <button type="button" data-view="list" data-icon="list" aria-label="List view" aria-pressed="false" title="List view"></button>
-        </div>
-      </div>
-      <div class="project-grid" id="project-grid"></div>
-    </section>
+    <div class="section" id="projects">
+      <section class="reveal" aria-labelledby="projects-title">
+        <div class="section-heading"><h2 id="projects-title">Featured Projects</h2></div>
+        <div class="project-grid" id="project-grid"></div>
+      </section>
+      <section class="section reveal" id="more-projects" aria-labelledby="more-projects-title">
+        <div class="section-heading"><h2 id="more-projects-title">More Projects</h2></div>
+        <ul class="project-list" id="project-list" role="list"></ul>
+      </section>
+    </div>
 
     <section class="section reveal" id="education" aria-labelledby="education-title" hidden>
       <div class="section-heading"><h2 id="education-title">Education</h2><span data-icon="school"></span></div>
@@ -94,6 +94,16 @@
     <button type="button" id="theme-toggle" data-icon="sun" aria-label="Toggle theme" data-label="Theme (D)" aria-pressed="false"></button>
   </nav>
 
-  <dialog id="project-dialog"><div class="dialog-inner"><button type="button" class="icon-button close-dialog" aria-label="Close project" data-icon="close" autofocus></button><p class="dialog-type"></p><h2 class="dialog-title"></h2><p class="dialog-description"></p><ul class="tags"></ul><div class="dialog-links"></div></div></dialog>
+  <dialog id="project-dialog" aria-labelledby="dialog-project-name">
+    <div class="dialog-inner">
+      <button type="button" class="icon-button close-dialog" aria-label="Close project" data-icon="close" autofocus></button>
+      <p class="dialog-type"></p>
+      <h2 class="dialog-title" id="dialog-project-name"></h2>
+      <p class="dialog-description"></p>
+      <div class="project-benchmark" id="dialog-benchmark" hidden></div>
+      <ul class="tags"></ul>
+      <div class="dialog-links"></div>
+    </div>
+  </dialog>
 </body>
 </html>
