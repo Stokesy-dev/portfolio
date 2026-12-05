@@ -6,6 +6,7 @@ window.portfolio = {
   roles: ["Software Engineering & AI", "Applied Machine Learning", "Full-Stack Development"],
   email: "waradsoham04@gmail.com",
   resume: "",
+  listenBrainzUser: "sohamwarad",
   socials: [
     { label: "GitHub", icon: "github", url: "https://github.com/Stokesy-dev" },
     { label: "LinkedIn", icon: "linkedin", url: "https://www.linkedin.com/in/soham-warad-38019026b/" },

@@ -8,9 +8,9 @@
   <title>Soham Warad · Portfolio</title>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('portfolio-theme') || 'dark'; } catch {}</script>
   <link rel="icon" href="assets/favicon.png?v=yuta" type="image/png" sizes="64x64">
-  <link rel="stylesheet" href="style.css?v=20261204-projects">
-  <script src="profile.js?v=20261204-projects" defer></script>
-  <script src="app.js?v=20261204-projects" defer></script>
+  <link rel="stylesheet" href="style.css?v=20261205-listening">
+  <script src="profile.js?v=20261205-listening" defer></script>
+  <script src="app.js?v=20261205-listening" defer></script>
 </head>
 <body id="home">
   <a class="skip" href="#main">Skip to content</a>
@@ -30,7 +30,7 @@
         <div class="avatar-actions">
           <button class="icon-button" id="avatar-switch" type="button" aria-label="Switch avatar style" aria-pressed="false" title="Switch avatar style" data-icon="spark"></button>
           <button class="icon-button" id="motion-switch" type="button" aria-label="Pause animations" aria-pressed="false" title="Pause animations" data-icon="pause"></button>
-        <button class="icon-button" id="sound-switch" type="button" aria-label="Enable interaction sounds" aria-pressed="false" title="Enable interaction sounds" data-icon="mute"></button>
+        <button class="icon-button" id="sound-switch" type="button" aria-label="Enable click sounds" aria-pressed="false" title="Enable click sounds" data-icon="mute"></button>
         </div>
         <p class="location" id="location" hidden></p>
       </div>
@@ -40,6 +40,15 @@
         <p class="bio" id="bio">A home for your projects, experiments, and the things you build along the way.</p>
         <ul class="socials" id="socials" aria-label="Social profiles" hidden></ul>
       </div>
+      <section class="listening-card" id="listening" aria-label="Listening activity" hidden>
+        <span class="listening-icon" aria-hidden="true" data-icon="music"></span>
+        <div class="listening-details">
+          <p class="listening-status">Loading listening activity…</p>
+          <p class="listening-track" hidden></p>
+          <p class="listening-artist" hidden></p>
+        </div>
+        <a class="listening-history">Listening history</a>
+      </section>
     </section>
 
     <section class="section reveal" id="stack" aria-labelledby="stack-title">

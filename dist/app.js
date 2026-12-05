@@ -30,7 +30,8 @@ const icons = {
   linkedin: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v6m0-9v.1m4 9v-6m0 2a2.5 2.5 0 0 1 5 0v4"/>',
   x: '<path d="M4 4h4l12 16h-4L4 4Zm15 0-6 7m-2 2-7 7"/>',
   volume: '<path d="M4 9h4l4-4v14l-4-4H4Zm12 0a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/>',
-  mute: '<path d="M4 9h4l4-4v14l-4-4H4Zm12 1 5 5m0-5-5 5"/>'
+  mute: '<path d="M4 9h4l4-4v14l-4-4H4Zm12 1 5 5m0-5-5 5"/>',
+  music: '<path d="M9 18V5l11-2v13M9 8l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="17" cy="16" rx="3" ry="2"/>'
 };
 
 function icon(name) {
@@ -133,18 +134,18 @@ motionButton.addEventListener("click", () => {
 setArtworkMotion(previous("portfolio-artwork-paused") === "true");
 
 const soundButton = $("#sound-switch");
+const AudioContextClass = window.AudioContext || window.webkitAudioContext;
 let sound = false;
 let audioContext;
-soundButton.addEventListener("click", () => {
-  sound = !sound;
-  if (sound && window.AudioContext) {
-    audioContext ||= new AudioContext();
-    audioContext.resume().catch(() => {});
-  }
-  updatePressed(soundButton, sound, sound ? "Mute interaction sounds" : "Enable interaction sounds", sound ? "volume" : "mute");
-});
-document.addEventListener("click", (event) => {
-  if (!sound || audioContext?.state !== "running" || !event.target.closest("button, a")) return;
+let soundRequest = 0;
+
+function setClickSounds(enabled) {
+  sound = enabled;
+  updatePressed(soundButton, sound, sound ? "Mute click sounds" : "Enable click sounds", sound ? "volume" : "mute");
+}
+
+function playClickSound() {
+  if (!sound || audioContext?.state !== "running") return;
   const tone = audioContext.createOscillator();
   const gain = audioContext.createGain();
   const start = audioContext.currentTime;
@@ -155,6 +156,29 @@ document.addEventListener("click", (event) => {
   tone.connect(gain).connect(audioContext.destination);
   tone.start(start);
   tone.stop(start + .1);
+}
+
+if (!AudioContextClass) {
+  soundButton.disabled = true;
+  updatePressed(soundButton, false, "Click sounds unavailable");
+}
+
+soundButton.addEventListener("click", async () => {
+  const request = ++soundRequest;
+  setClickSounds(!sound);
+  if (!sound) return;
+
+  try {
+    audioContext ||= new AudioContextClass();
+    await audioContext.resume();
+    if (request === soundRequest) playClickSound();
+  } catch {
+    if (request === soundRequest) setClickSounds(false);
+  }
+});
+document.addEventListener("click", (event) => {
+  if (soundButton.contains(event.target) || !event.target.closest("button, a")) return;
+  playClickSound();
 });
 
 for (let index = 0; index < 18; index++) {
@@ -178,6 +202,59 @@ if (profile.email) {
   $("#socials").append(wrapper);
 }
 $("#socials").hidden = !$("#socials").children.length;
+
+const listenBrainzUser = profile.listenBrainzUser?.trim();
+if (listenBrainzUser) {
+  const card = $("#listening");
+  const status = card.querySelector(".listening-status");
+  const trackName = card.querySelector(".listening-track");
+  const artistName = card.querySelector(".listening-artist");
+  const userPath = encodeURIComponent(listenBrainzUser);
+  const api = "https://api.listenbrainz.org/1/user/" + userPath + "/";
+  card.querySelector(".listening-history").href = "https://listenbrainz.org/user/" + userPath + "/";
+  card.hidden = false;
+
+  async function getTrack(path) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 5500);
+    try {
+      const response = await fetch(api + path, { signal: controller.signal });
+      if (!response.ok) throw new Error("Unable to read listening activity");
+      const data = await response.json();
+      const track = data.payload?.listens?.[0]?.track_metadata;
+      return track?.track_name ? track : undefined;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  function showListening(label, track) {
+    status.textContent = label;
+    trackName.textContent = track?.track_name || "";
+    artistName.textContent = track?.artist_name || "";
+    trackName.hidden = !trackName.textContent;
+    artistName.hidden = !artistName.textContent;
+  }
+
+  async function refreshListening() {
+    const nowPlaying = await getTrack("playing-now").catch(() => undefined);
+    if (nowPlaying) {
+      showListening("Now playing", nowPlaying);
+      return;
+    }
+    try {
+      const latest = await getTrack("listens?count=1");
+      showListening(latest ? "Last played" : "No listening activity yet", latest);
+    } catch {
+      showListening("Listening activity unavailable");
+    }
+  }
+
+  refreshListening();
+  setInterval(() => {
+    if (!document.hidden) refreshListening();
+  }, 60000);
+}
 
 const stackColors = ["#83b8f8", "#c195ed", "#e8a873", "#90cbaa", "#eac669"];
 const ticker = $("#stack-track");

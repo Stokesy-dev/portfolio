@@ -68,6 +68,14 @@ h1 { font-size: clamp(3rem, 8vw, 4.4rem); }
 .socials, .tags { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 16px 0 0; }
 .socials a, .pill-link { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 8px; border: 1px solid var(--line); color: var(--ink); font-size: .875rem; }
 .socials a:hover, .pill-link:hover { border-color: var(--accent); color: var(--accent); }
+.listening-card { display: flex; align-items: center; gap: 11px; width: fit-content; max-width: 100%; margin-top: 16px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.listening-icon { display: grid; place-items: center; flex: 0 0 34px; height: 34px; border-radius: 50%; background: var(--surface-up); color: var(--accent); }
+.listening-details { min-width: 0; overflow-wrap: anywhere; }
+.listening-status { color: var(--accent); font-size: .8rem; }
+.listening-track { font-size: .95rem; font-weight: 650; }
+.listening-artist, .listening-history { color: var(--muted); font-size: .85rem; }
+.listening-history { flex-shrink: 0; margin-left: 8px; text-decoration: underline; text-underline-offset: .18em; }
+.listening-history:hover { color: var(--accent); }
 .section { margin-top: 39px; scroll-margin-top: 24px; }
 .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 15px; }
 .section-heading h2 { font-size: clamp(1.9rem, 4vw, 2.25rem); }
