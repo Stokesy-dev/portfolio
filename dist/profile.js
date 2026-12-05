@@ -22,9 +22,6 @@ window.portfolio = {
   projects: [
     {
       title: "CloudForge",
-      image: "assets/projects/cloudforge.png",
-      imageAlt: "CloudForge project dashboard with a completed build, stopped container and simulated logs",
-      previewLabel: "Read-only walkthrough · simulated Docker operations",
       category: "Backend / DevOps",
       art: "blue",
       architecture: [
@@ -38,9 +35,7 @@ window.portfolio = {
     },
     {
       title: "CPCoach",
-      image: "assets/projects/cpcoach.png",
-      imageAlt: "CPCoach guest demo showing its 1500 rating recommendation and sample practice history",
-      previewLabel: "Guest demo screenshot",
+      appUrl: "https://cp-coach-psi.vercel.app/demo",
       category: "Full Stack",
       art: "violet",
       architecture: [
@@ -54,9 +49,6 @@ window.portfolio = {
     },
     {
       title: "RefBot",
-      image: "assets/projects/refbot.png",
-      imageAlt: "RefBot sample answer with the supporting excerpt and PDF page link expanded",
-      previewLabel: "Sample Q&A screenshot",
       category: "Applied AI / RAG",
       art: "green",
       architecture: [
@@ -71,9 +63,6 @@ window.portfolio = {
     },
     {
       title: "Financial KPI Intelligence",
-      image: "assets/projects/financial-kpi.png",
-      imageAlt: "Financial KPI dashboard comparing three forecasts and their validation errors on synthetic data",
-      previewLabel: "Synthetic data dashboard screenshot",
       category: "Data / ML",
       art: "amber",
       architecture: [
@@ -89,9 +78,6 @@ window.portfolio = {
   moreProjects: [
     {
       title: "Pune Metro Ticketing System",
-      image: "assets/projects/pune-metro.png",
-      imageAlt: "Unofficial Pune Metro demo ticket with a simulated payment confirmation",
-      previewLabel: "Unofficial booking demo screenshot",
       category: "Full Stack",
       description: "Choose stations, check a fare, and book, view or cancel a ticket in an unofficial demo with simulated payments.",
       repository: "https://github.com/Stokesy-dev/pune-metro-ticketing-system"

@@ -18,12 +18,12 @@ Deploy the contents of `dist` to any static host.
 
 The current avatar is cropped from the [Yuta portrait shared by Fondos Anime on Pinterest](https://in.pinterest.com/pin/1116963145112781092/).
 
-## Project previews
+## Live project cards
 
-Featured projects keep their existing layout and link to screenshots taken from local browser runs. The CloudForge preview is read-only and shows simulated Docker operations. Financial KPI shows synthetic data. Set a project's `demo` URL and `demoVerified: true` only after the public flow passes in a signed-out browser. The verified **Try Demo** action appears before GitHub.
+A project with an `appUrl` opens that app when a visitor clicks the card or activates the project title with a keyboard. The GitHub link remains separate. Add an `appUrl` after verifying the public app's main flow in a signed-out browser.
 
 ```text
-Browser → static HTML, CSS and JavaScript → local preview assets and GitHub links
+Browser → static portfolio → hosted project app → that app's API and data
 ```
 
-Run `node --check dist/app.js && node --check dist/profile.js`, then serve `dist` locally and verify the project dialogs, screenshots and links at desktop and mobile widths.
+Run `node --check dist/app.js && node --check dist/profile.js`, then preview `dist` and verify card navigation and GitHub links at desktop and mobile widths.
