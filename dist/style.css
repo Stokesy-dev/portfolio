@@ -95,7 +95,6 @@ h1 { font-size: clamp(3rem, 8vw, 4.4rem); }
 .project-art.amber { --figure-ink: #ffd297; background: radial-gradient(ellipse at 48% 80%, #68412a, #301f18 75%); }
 .project-art.green { --figure-ink: #a8edcc; background: radial-gradient(ellipse at 50% 80%, #30564c, #162b28 74%); }
 .project-art.blue { --figure-ink: #bbd8ff; background: radial-gradient(ellipse at 50% 80%, #364b60, #1b2332 74%); }
-.project-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .project-art::before { content: ""; position: absolute; inset: 0; opacity: .15; background-image: linear-gradient(#dbc7ec45 1px,transparent 1px),linear-gradient(90deg,#dbc7ec45 1px, transparent 1px); background-size: 17px 17px; }
 .architecture-label { position: relative; font: .78rem/1.4 ui-monospace, monospace; }
 .architecture-steps { position: relative; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
@@ -192,12 +191,14 @@ dialog[open] { animation: role-in .24s ease both; }
 body { transition: background-color .25s ease, color .25s ease; }
 .theme-ripple { position: fixed; z-index: 8; inset: 0; pointer-events: none; background: radial-gradient(circle at var(--theme-x) var(--theme-y), var(--accent), transparent 76%); }
 
-.project-art.with-preview { aspect-ratio: 16 / 9; padding: 0; background: var(--surface-up); }
-.project-art.with-preview img { object-position: top center; }
-.preview-caption { position: relative; color: var(--ink); background: var(--surface-up); padding: 5px 9px; border-radius: 5px; font-size: .72rem; }
-.project-art .preview-caption { position: absolute; inset: auto auto 8px 8px; max-width: calc(100% - 16px); }
-.dialog-preview { margin: 12px 0; }
-.dialog-preview img { width: 100%; max-height: 40vh; object-fit: contain; display: block; background: var(--surface-up); border-radius: 7px; }
-.dialog-preview .preview-caption { margin-top: 4px; }
 .project-row-links { flex-wrap: wrap; }
 @media (max-width: 720px) { .project-row-links { justify-content: flex-start; } }
+
+/* The title is the accessible app link, stretched over the entire project card. */
+.has-live-app { position: relative; }
+.project-app-link { color: inherit; text-decoration: none; }
+.project-app-link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.project-app-link:focus-visible::after { outline: 2px solid var(--accent); outline-offset: -3px; border-radius: 10px; }
+.has-live-app .pill-link { position: relative; z-index: 2; }
+.has-live-app:hover .project-app-link { color: var(--accent); }
+.project-open { align-self: center; color: var(--accent); font-weight: 650; }
