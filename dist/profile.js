@@ -5,7 +5,7 @@ window.portfolio = {
   bio: "I build full-stack web applications and add AI where it helps, from football rules Q&A with source citations to forecasting dashboards. I’m pursuing a B.Tech in Computer Science at MIT World Peace University.",
   roles: ["Full-Stack Developer", "Applied AI Features", "React · TypeScript · Python"],
   email: "waradsoham04@gmail.com",
-  resume: "",
+  resume: "assets/soham-warad-resume.pdf",
   listenBrainzUser: "sohamwarad",
   socials: [
     { label: "GitHub", icon: "github", url: "https://github.com/Stokesy-dev" },
