@@ -17,3 +17,13 @@ Open `dist/index.html` directly, or run `python3 -m http.server 4173 --directory
 Deploy the contents of `dist` to any static host.
 
 The current avatar is cropped from the [Yuta portrait shared by Fondos Anime on Pinterest](https://in.pinterest.com/pin/1116963145112781092/).
+
+## Project previews
+
+Featured projects keep their existing layout and link to screenshots taken from local browser runs. The CloudForge preview is read-only and shows simulated Docker operations. Financial KPI shows synthetic data. Set a project's `demo` URL and `demoVerified: true` only after the public flow passes in a signed-out browser. The verified **Try Demo** action appears before GitHub.
+
+```text
+Browser → static HTML, CSS and JavaScript → local preview assets and GitHub links
+```
+
+Run `node --check dist/app.js && node --check dist/profile.js`, then serve `dist` locally and verify the project dialogs, screenshots and links at desktop and mobile widths.
