@@ -22,6 +22,7 @@ window.portfolio = {
   projects: [
     {
       title: "CloudForge",
+      appUrl: "https://cloudforge-v6rr.onrender.com/",
       category: "Backend / DevOps",
       art: "blue",
       architecture: [
@@ -29,7 +30,7 @@ window.portfolio = {
         { label: "Docker build", icon: "code" },
         { label: "Container and logs", icon: "activity" }
       ],
-      description: "A local deployment platform that builds Docker images from trusted GitHub repos, starts and stops containers, and tracks build and deployment logs.",
+      description: "A local deployment platform that builds Docker images from trusted GitHub repos, starts and stops containers, and tracks logs. The public walkthrough uses simulated Docker operations.",
       stack: ["FastAPI", "Docker", "MySQL", "React"],
       repository: "https://github.com/Stokesy-dev/Cloudforge"
     },
@@ -49,6 +50,7 @@ window.portfolio = {
     },
     {
       title: "RefBot",
+      appUrl: "https://refbot-dlzd.onrender.com/",
       category: "Applied AI / RAG",
       art: "green",
       architecture: [
@@ -63,6 +65,7 @@ window.portfolio = {
     },
     {
       title: "Financial KPI Intelligence",
+      appUrl: "https://financial-kpi.onrender.com/",
       category: "Data / ML",
       art: "amber",
       architecture: [
@@ -78,6 +81,7 @@ window.portfolio = {
   moreProjects: [
     {
       title: "Pune Metro Ticketing System",
+      appUrl: "https://pune-metro-ticketing-system.onrender.com/",
       category: "Full Stack",
       description: "Choose stations, check a fare, and book, view or cancel a ticket in an unofficial demo with simulated payments.",
       repository: "https://github.com/Stokesy-dev/pune-metro-ticketing-system"
