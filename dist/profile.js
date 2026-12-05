@@ -94,8 +94,9 @@ window.portfolio = {
     },
     {
       title: "RepoPulse",
+      appUrl: "https://repopulse-9vvr.onrender.com/",
       category: "Developer Tools",
-      description: "A FastAPI service that syncs GitHub issues and filters them for triage.",
+      description: "Filter issue snapshots by label, age, and missing replies. The public dashboard uses a read-only synthetic repository.",
       repository: "https://github.com/Stokesy-dev/RepoPulse"
     },
     {
