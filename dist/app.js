@@ -282,6 +282,7 @@ const projectGrid = $("#project-grid");
 const dialog = $("#project-dialog");
 const projectLinks = dialog.querySelector(".dialog-links");
 const dialogBenchmark = $("#dialog-benchmark");
+const dialogPreview = dialog.querySelector(".dialog-preview");
 let projectTrigger;
 
 function renderBenchmark(container, benchmark) {
@@ -297,16 +298,39 @@ function addProjectRepository(container, project) {
   link.setAttribute("aria-label", project.title + " on GitHub");
 }
 
+function addProjectDemo(container, project) {
+  if (project.demo && project.demoVerified === true) addLink(container, "Try Demo", project.demo);
+}
+
+function addProjectPreviewLink(container, project) {
+  if (!project.image) return;
+  const link = addLink(container, "View screenshot", project.image);
+  link.setAttribute("aria-label", "View " + project.title + " screenshot");
+}
+
+function renderProjectImage(container, project) {
+  container.replaceChildren();
+  container.hidden = !project.image;
+  if (!project.image) return;
+  const image = make("img");
+  image.src = project.image;
+  image.alt = project.imageAlt || "";
+  image.loading = "lazy";
+  container.append(image, make("figcaption", "preview-caption", project.previewLabel));
+}
+
 function openProject(project, trigger) {
   projectTrigger = trigger;
   dialog.querySelector(".dialog-title").textContent = project.title;
   dialog.querySelector(".dialog-type").textContent = project.category;
   dialog.querySelector(".dialog-description").textContent = project.details || project.description;
   renderBenchmark(dialogBenchmark, project.benchmark);
+  renderProjectImage(dialogPreview, project);
   renderTags(dialog.querySelector(".tags"), project.stack);
   projectLinks.replaceChildren();
+  addProjectDemo(projectLinks, project);
+  addProjectPreviewLink(projectLinks, project);
   addProjectRepository(projectLinks, project);
-  if (project.demo) addLink(projectLinks, "Demo", project.demo);
   dialog.showModal();
 }
 $(".close-dialog").addEventListener("click", () => dialog.close());
@@ -319,11 +343,8 @@ profile.projects.forEach((project) => {
   const art = make("figure", "project-art");
   art.classList.add(project.art || "violet");
   if (project.image) {
-    const image = make("img");
-    image.src = project.image;
-    image.alt = project.imageAlt || "";
-    image.loading = "lazy";
-    art.append(image);
+    art.classList.add("with-preview");
+    renderProjectImage(art, project);
   } else {
     const steps = make("ol", "architecture-steps");
     steps.setAttribute("role", "list");
@@ -352,8 +373,9 @@ profile.projects.forEach((project) => {
   const tags = make("ul", "tags");
   renderTags(tags, project.stack);
   const actions = make("div", "project-actions");
+  addProjectDemo(actions, project);
+  addProjectPreviewLink(actions, project);
   addProjectRepository(actions, project);
-  if (project.demo) addLink(actions, "Demo", project.demo);
   body.append(tags, actions);
   article.append(art, body);
   projectGrid.append(article);
@@ -368,6 +390,8 @@ for (const project of profile.moreProjects) {
   summary.append(make("h3", "", project.title), make("p", "project-description", project.description));
   const links = make("div", "project-row-links");
   links.append(make("span", "project-category", project.category));
+  addProjectDemo(links, project);
+  addProjectPreviewLink(links, project);
   addProjectRepository(links, project);
   row.append(summary, links);
   projectList.append(row);

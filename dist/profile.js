@@ -2,8 +2,8 @@
 window.portfolio = {
   name: "Soham Warad",
   location: "Pune, India",
-  bio: "I build software and explore applied AI, from competitive programming tools to football rules Q&A. I’m pursuing a B.Tech in Computer Science at MIT World Peace University.",
-  roles: ["Software Engineering & AI", "Applied Machine Learning", "Full-Stack Development"],
+  bio: "I build full-stack web applications and add AI where it helps, from football rules Q&A with source citations to forecasting dashboards. I’m pursuing a B.Tech in Computer Science at MIT World Peace University.",
+  roles: ["Full-Stack Developer", "Applied AI Features", "React · TypeScript · Python"],
   email: "waradsoham04@gmail.com",
   resume: "",
   listenBrainzUser: "sohamwarad",
@@ -22,6 +22,9 @@ window.portfolio = {
   projects: [
     {
       title: "CloudForge",
+      image: "assets/projects/cloudforge.png",
+      imageAlt: "CloudForge project dashboard with a completed build, stopped container and simulated logs",
+      previewLabel: "Read-only walkthrough · simulated Docker operations",
       category: "Backend / DevOps",
       art: "blue",
       architecture: [
@@ -35,6 +38,9 @@ window.portfolio = {
     },
     {
       title: "CPCoach",
+      image: "assets/projects/cpcoach.png",
+      imageAlt: "CPCoach guest demo showing its 1500 rating recommendation and sample practice history",
+      previewLabel: "Guest demo screenshot",
       category: "Full Stack",
       art: "violet",
       architecture: [
@@ -42,26 +48,32 @@ window.portfolio = {
         { label: "Topic analysis", icon: "activity" },
         { label: "Problem picks", icon: "book" }
       ],
-      description: "A competitive programming coach that analyzes Codeforces submissions, identifies weak topics, and recommends unsolved problems at an appropriate difficulty.",
-      stack: ["React", "TypeScript", "Express", "Codeforces API"],
+      description: "Get a practice recommendation from your Codeforces history and adjust the target with feedback. The guest flow demonstrates the loop with sample data.",
+      stack: ["React", "TypeScript", "Express", "PostgreSQL"],
       repository: "https://github.com/Stokesy-dev/cp-coach"
     },
     {
       title: "RefBot",
+      image: "assets/projects/refbot.png",
+      imageAlt: "RefBot sample answer with the supporting excerpt and PDF page link expanded",
+      previewLabel: "Sample Q&A screenshot",
       category: "Applied AI / RAG",
       art: "green",
       architecture: [
         { label: "IFAB 2024/25", icon: "book" },
-        { label: "Hybrid search", icon: "search" },
+        { label: "FAISS retrieval", icon: "search" },
         { label: "Cited answer", icon: "document" }
       ],
-      description: "A football rulebook assistant that answers from the IFAB Laws of the Game 2024/25 with page-level citations.",
-      benchmark: "Hybrid search retrieved all required evidence for 20/26 in-scope questions, compared with 17/26 using dense FAISS alone at the same context budget.",
-      stack: ["Python", "FAISS", "Groq", "RAG"],
+      description: "Ask about the IFAB 2024/25 Laws of the Game, then open the cited passage and physical PDF page.",
+      benchmark: "After reindexing, dense hit@5 dropped from 20/26 to 19/26. On the updated index, hybrid retrieved all expected evidence for 20/26, versus 17/26 for dense.",
+      stack: ["React", "TypeScript", "FastAPI", "FAISS"],
       repository: "https://github.com/Stokesy-dev/refbot-rag"
     },
     {
       title: "Financial KPI Intelligence",
+      image: "assets/projects/financial-kpi.png",
+      imageAlt: "Financial KPI dashboard comparing three forecasts and their validation errors on synthetic data",
+      previewLabel: "Synthetic data dashboard screenshot",
       category: "Data / ML",
       art: "amber",
       architecture: [
@@ -77,8 +89,11 @@ window.portfolio = {
   moreProjects: [
     {
       title: "Pune Metro Ticketing System",
+      image: "assets/projects/pune-metro.png",
+      imageAlt: "Unofficial Pune Metro demo ticket with a simulated payment confirmation",
+      previewLabel: "Unofficial booking demo screenshot",
       category: "Full Stack",
-      description: "A React and Flask booking MVP with a MySQL schema and a transactional booking flow.",
+      description: "Choose stations, check a fare, and book, view or cancel a ticket in an unofficial demo with simulated payments.",
       repository: "https://github.com/Stokesy-dev/pune-metro-ticketing-system"
     },
     {
