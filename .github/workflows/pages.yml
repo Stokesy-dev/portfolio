@@ -3,6 +3,8 @@ name: Publish portfolio
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '23 1 * * *'
   workflow_dispatch:
 
 permissions:
@@ -23,6 +25,25 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/configure-pages@v6
+      - name: Fetch GitHub contributions
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_LOGIN: ${{ github.repository_owner }}
+        run: |
+          gh api graphql -f login="$GH_LOGIN" -f query='
+            query($login: String!) {
+              user(login: $login) {
+                contributionsCollection {
+                  contributionCalendar {
+                    totalContributions
+                    weeks { contributionDays { date weekday contributionCount contributionLevel } }
+                  }
+                }
+              }
+            }
+          ' --jq '.data.user.contributionsCollection.contributionCalendar' > "$RUNNER_TEMP/contributions.json"
+          jq -e '.totalContributions >= 0 and (.weeks | length >= 52)' "$RUNNER_TEMP/contributions.json" > /dev/null
+          cp "$RUNNER_TEMP/contributions.json" dist/assets/github-contributions.json
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

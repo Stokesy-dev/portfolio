@@ -88,6 +88,23 @@ h1 { font-size: clamp(3rem, 8vw, 4.4rem); }
 .ticker-set li::before { content: ""; width: .42rem; height: .42rem; background: var(--chip); border-radius: 50%; }
 @keyframes marquee { to { transform: translateX(-50%); } }
 .sample-note { font-size: .8125rem; color: var(--muted); margin-top: 6px; }
+.contribution-card { padding: clamp(11px, 2.5vw, 19px); border: 1px solid var(--line); border-radius: 13px; background: var(--surface); }
+.contribution-scroll { overflow-x: auto; padding-bottom: 5px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.contribution-grid { display: grid; grid-template-columns: 28px repeat(var(--weeks), minmax(0, 1fr)); grid-template-rows: minmax(18px, auto) repeat(7, auto); gap: 3px; min-width: 655px; }
+.contribution-month, .contribution-weekday { color: var(--muted); font-size: .74rem; line-height: 1; white-space: nowrap; }
+.contribution-month { grid-row: 1; }
+.contribution-weekday { position: sticky; z-index: 1; left: 0; grid-column: 1; align-self: stretch; display: grid; align-items: center; background: var(--surface); }
+.contribution-day, .contribution-legend i { background: var(--contribution-fill, var(--surface-up)); }
+.contribution-day { display: block; aspect-ratio: 1; width: 100%; padding: 0; border: 0; border-radius: 3px; }
+.contribution-day:is(:hover, :focus-visible) { outline: 1px solid var(--ink); outline-offset: 0; }
+.contribution-card [data-level="1"] { --contribution-fill: color-mix(in srgb, var(--accent) 24%, var(--surface-up)); }
+.contribution-card [data-level="2"] { --contribution-fill: color-mix(in srgb, var(--accent) 47%, var(--surface-up)); }
+.contribution-card [data-level="3"] { --contribution-fill: color-mix(in srgb, var(--accent) 71%, var(--surface-up)); }
+.contribution-card [data-level="4"] { --contribution-fill: var(--accent); }
+.contribution-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; margin-top: 11px; font-size: .875rem; }
+.contribution-legend { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: .76rem; }
+.contribution-legend i { width: 10px; aspect-ratio: 1; border-radius: 2px; }
+#contribution-detail { margin-top: 4px; font-size: .76rem; }
 .project-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 13px; }
 .project-card { position: relative; overflow: hidden; display: grid; grid-template-rows: auto 1fr; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 13px; transition: transform .25s ease, border-color .25s ease; }
 .project-card:hover, .project-card:focus-within { border-color: var(--accent); transform: translateY(-3px); }

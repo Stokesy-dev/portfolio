@@ -278,6 +278,91 @@ function renderTags(list, items) {
   list.hidden = !list.children.length;
 }
 
+async function loadContributions() {
+  const status = $("#contribution-status");
+  if (!status) return;
+
+  try {
+    const response = await fetch("assets/github-contributions.json");
+    if (!response.ok) throw new Error("Unable to load contribution calendar");
+    const { weeks, totalContributions } = await response.json();
+    const grid = $(".contribution-grid");
+    const detail = $("#contribution-detail");
+    const levels = ["NONE", "FIRST_QUARTILE", "SECOND_QUARTILE", "THIRD_QUARTILE", "FOURTH_QUARTILE"];
+    const days = [];
+    const dates = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeZone: "UTC" });
+    const months = new Intl.DateTimeFormat(undefined, { month: "short", timeZone: "UTC" });
+    const formatNumber = new Intl.NumberFormat();
+    let previousMonth;
+
+    grid.style.setProperty("--weeks", weeks.length);
+    for (const [row, text] of [[3, "Mon"], [5, "Wed"], [7, "Fri"]]) {
+      const label = make("span", "contribution-weekday", text);
+      label.style.gridRow = row;
+      label.setAttribute("aria-hidden", "true");
+      grid.append(label);
+    }
+
+    weeks.forEach(({ contributionDays }, weekIndex) => {
+      for (const { date, weekday, contributionCount, contributionLevel } of contributionDays) {
+        const dayDate = new Date(date + "T00:00:00Z");
+        const month = months.format(dayDate);
+        const column = weekIndex + 2;
+        if (month !== previousMonth) {
+          const marker = make("span", "contribution-month", month);
+          marker.style.gridColumn = column;
+          marker.setAttribute("aria-hidden", "true");
+          grid.append(marker);
+          previousMonth = month;
+        }
+        const tile = make("button", "contribution-day");
+        const label = dates.format(dayDate) + " · " + formatNumber.format(contributionCount)
+          + (contributionCount === 1 ? " contribution" : " contributions");
+        tile.type = "button";
+        tile.tabIndex = -1;
+        tile.title = label;
+        tile.setAttribute("aria-label", label);
+        tile.dataset.level = Math.max(0, levels.indexOf(contributionLevel));
+        tile.style.gridColumn = column;
+        tile.style.gridRow = weekday + 2;
+        days.push(tile);
+        grid.append(tile);
+      }
+    });
+
+    if (!days.length) throw new Error("Empty contribution calendar");
+    let selected = days.at(-1);
+    function select(tile) {
+      selected.tabIndex = -1;
+      selected = tile;
+      selected.tabIndex = 0;
+      if (detail.textContent !== tile.title) detail.textContent = tile.title;
+    }
+    select(selected);
+    grid.addEventListener("focusin", event => select(event.target));
+    grid.addEventListener("click", event => {
+      const tile = event.target.closest(".contribution-day");
+      if (tile) select(tile);
+    });
+    grid.addEventListener("keydown", event => {
+      const index = days.indexOf(event.target);
+      const offsets = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 };
+      if (index < 0 || !(event.key in offsets)) return;
+      event.preventDefault();
+      days[Math.min(days.length - 1, Math.max(0, index + offsets[event.key]))].focus();
+    });
+
+    $("#contribution-total").textContent = formatNumber.format(totalContributions)
+      + (totalContributions === 1 ? " contribution" : " contributions") + " in the last year";
+    status.hidden = true;
+    $("#contribution-content").hidden = false;
+    $(".contribution-scroll").scrollLeft = $(".contribution-scroll").scrollWidth;
+  } catch {
+    status.textContent = "GitHub contributions are temporarily unavailable.";
+  }
+}
+loadContributions();
+
 const projectGrid = $("#project-grid");
 const dialog = $("#project-dialog");
 const projectLinks = dialog.querySelector(".dialog-links");
