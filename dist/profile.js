@@ -24,12 +24,11 @@ window.portfolio = {
       title: "CloudForge",
       appUrl: "https://cloudforge-v6rr.onrender.com/",
       category: "Backend / DevOps",
-      art: "blue",
-      architecture: [
-        { label: "Trusted repo", icon: "github" },
-        { label: "Docker build", icon: "code" },
-        { label: "Container and logs", icon: "activity" }
-      ],
+      preview: {
+        image: "assets/projects/cloudforge.webp",
+        video: "assets/projects/cloudforge.mp4",
+        alt: "CloudForge’s public walkthrough showing a simulated Docker build and its output."
+      },
       description: "A local deployment platform that builds Docker images from trusted GitHub repos, starts and stops containers, and tracks logs. The public walkthrough uses simulated Docker operations.",
       stack: ["FastAPI", "Docker", "MySQL", "React"],
       repository: "https://github.com/Stokesy-dev/Cloudforge"
@@ -38,12 +37,11 @@ window.portfolio = {
       title: "CPCoach",
       appUrl: "https://cp-coach-psi.vercel.app/demo",
       category: "Full Stack",
-      art: "violet",
-      architecture: [
-        { label: "Codeforces API", icon: "code" },
-        { label: "Topic analysis", icon: "activity" },
-        { label: "Problem picks", icon: "book" }
-      ],
+      preview: {
+        image: "assets/projects/cpcoach.webp",
+        video: "assets/projects/cpcoach.mp4",
+        alt: "CPCoach’s guest demo with a practice recommendation, target rating, and topic history."
+      },
       description: "Get a practice recommendation from your Codeforces history and adjust the target with feedback. The guest flow demonstrates the loop with sample data.",
       stack: ["React", "TypeScript", "Express", "PostgreSQL"],
       repository: "https://github.com/Stokesy-dev/cp-coach"
@@ -52,12 +50,11 @@ window.portfolio = {
       title: "RefBot",
       appUrl: "https://refbot-dlzd.onrender.com/",
       category: "Applied AI / RAG",
-      art: "green",
-      architecture: [
-        { label: "IFAB 2024/25", icon: "book" },
-        { label: "FAISS retrieval", icon: "search" },
-        { label: "Cited answer", icon: "document" }
-      ],
+      preview: {
+        image: "assets/projects/refbot.webp",
+        video: "assets/projects/refbot.mp4",
+        alt: "RefBot’s IFAB 2024/25 rulebook interface and its sample football questions."
+      },
       description: "Ask about the IFAB 2024/25 Laws of the Game, then open the cited passage and physical PDF page.",
       benchmark: "After reindexing, dense hit@5 dropped from 20/26 to 19/26. On the updated index, hybrid retrieved all expected evidence for 20/26, versus 17/26 for dense.",
       stack: ["React", "TypeScript", "FastAPI", "FAISS"],
@@ -67,12 +64,10 @@ window.portfolio = {
       title: "Financial KPI Intelligence",
       appUrl: "https://financial-kpi.onrender.com/",
       category: "Data / ML",
-      art: "amber",
-      architecture: [
-        { label: "Synthetic data", icon: "document" },
-        { label: "Forecast models", icon: "activity" },
-        { label: "SHAP and anomalies", icon: "chart" }
-      ],
+      preview: {
+        image: "assets/projects/financial-kpi.webp",
+        alt: "Financial KPI Intelligence marking anomalies in synthetic e-commerce revenue."
+      },
       description: "A dashboard that compares forecasting models, detects anomalies, and uses SHAP to explain forecasts on synthetic business data.",
       stack: ["Python", "Prophet", "ARIMA", "SHAP"],
       repository: "https://github.com/Stokesy-dev/Financial-kpi"

@@ -296,18 +296,11 @@ async function loadContributions() {
     let previousMonth;
 
     grid.style.setProperty("--weeks", weeks.length);
-    for (const [row, text] of [[3, "Mon"], [5, "Wed"], [7, "Fri"]]) {
-      const label = make("span", "contribution-weekday", text);
-      label.style.gridRow = row;
-      label.setAttribute("aria-hidden", "true");
-      grid.append(label);
-    }
-
     weeks.forEach(({ contributionDays }, weekIndex) => {
       for (const { date, weekday, contributionCount, contributionLevel } of contributionDays) {
         const dayDate = new Date(date + "T00:00:00Z");
         const month = months.format(dayDate);
-        const column = weekIndex + 2;
+        const column = weekIndex + 1;
         if (month !== previousMonth) {
           const marker = make("span", "contribution-month", month);
           marker.style.gridColumn = column;
@@ -338,7 +331,7 @@ async function loadContributions() {
       selected.tabIndex = 0;
       if (detail.textContent !== tile.title) detail.textContent = tile.title;
     }
-    select(selected);
+    selected.tabIndex = 0;
     grid.addEventListener("focusin", event => select(event.target));
     grid.addEventListener("click", event => {
       const tile = event.target.closest(".contribution-day");
@@ -409,17 +402,33 @@ dialog.addEventListener("click", (event) => {
 dialog.addEventListener("close", () => projectTrigger?.focus());
 profile.projects.forEach((project) => {
   const article = make("article", "project-card");
-  const art = make("figure", "project-art");
-  art.classList.add(project.art || "violet");
-  const steps = make("ol", "architecture-steps");
-  steps.setAttribute("role", "list");
-  for (const step of project.architecture) {
-    const node = make("li");
-    node.innerHTML = icon(step.icon);
-    node.append(make("span", "", step.label));
-    steps.append(node);
+  if (project.preview) {
+    const { image, video, alt } = project.preview;
+    const figure = make("figure", "project-preview");
+    const screenshot = make("img");
+    screenshot.src = image;
+    screenshot.alt = alt;
+    screenshot.loading = "lazy";
+    screenshot.decoding = "async";
+    screenshot.width = 1056;
+    screenshot.height = 660;
+    figure.append(screenshot);
+    if (video) {
+      const clip = make("video", "project-preview-clip");
+      clip.dataset.src = video;
+      clip.preload = "none";
+      clip.defaultMuted = true;
+      clip.muted = true;
+      clip.playsInline = true;
+      clip.loop = true;
+      clip.setAttribute("aria-hidden", "true");
+      clip.addEventListener("playing", () => clip.classList.add("playing"));
+      clip.addEventListener("pause", () => clip.classList.remove("playing"));
+      clip.addEventListener("error", () => clip.classList.remove("playing"));
+      figure.append(clip);
+    }
+    article.append(figure);
   }
-  art.append(make("figcaption", "architecture-label", "Architecture"), steps);
 
   const body = make("div", "project-body");
   const heading = make("h3");
@@ -445,10 +454,37 @@ profile.projects.forEach((project) => {
   if (appLink) actions.append(make("span", "project-open", "Open app ↗"));
   addProjectRepository(actions, project);
   body.append(tags, actions);
-  article.append(art, body);
+  article.append(body);
   projectGrid.append(article);
 });
 if (!profile.projects.length) projectGrid.append(make("p", "muted", "Projects coming soon."));
+
+const projectClips = $$(".project-preview-clip");
+if (projectClips.length) {
+  const visibleClips = new Set();
+  function updatePreviews() {
+    const animate = !reducedMotion.matches && !root.classList.contains("art-paused") && !document.hidden;
+    for (const clip of projectClips) {
+      if (animate && visibleClips.has(clip)) {
+        if (!clip.hasAttribute("src")) clip.src = clip.dataset.src;
+        if (clip.paused) clip.play().catch(() => {});
+      } else if (!clip.paused) {
+        clip.pause();
+      }
+    }
+  }
+  const previewObserver = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.intersectionRatio >= .3) visibleClips.add(entry.target);
+      else visibleClips.delete(entry.target);
+    }
+    updatePreviews();
+  }, { threshold: .3 });
+  projectClips.forEach(clip => previewObserver.observe(clip));
+  motionButton.addEventListener("click", updatePreviews);
+  reducedMotion.addEventListener("change", updatePreviews);
+  document.addEventListener("visibilitychange", updatePreviews);
+}
 
 const projectList = $("#project-list");
 $("#more-projects").hidden = !profile.moreProjects.length;
