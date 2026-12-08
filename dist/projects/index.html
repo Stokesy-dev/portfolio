@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-page="projects">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore Soham Warad’s software engineering and AI projects.">
+  <meta name="theme-color" content="#17120f">
+  <title>Projects · Soham Warad</title>
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem('portfolio-theme') || 'dark'; } catch {}</script>
+  <link rel="icon" href="../assets/favicon.png?v=yuta" type="image/png" sizes="64x64">
+  <link rel="stylesheet" href="../style.css?v=20261209-desert">
+  <script src="../profile.js?v=20261209-desert" defer></script>
+  <script src="../assets/vendor/cuelume-0.1.2.js" defer></script>
+  <script src="../app.js?v=20261209-desert" defer></script>
+</head>
+<body id="home">
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="reading-progress" aria-hidden="true"></div>
+  <div class="cursor-ring" aria-hidden="true"></div>
+  <div class="companion" aria-hidden="true"></div>
+  <header class="shell masthead">
+    <nav class="site-nav" aria-label="Main navigation">
+      <div class="nav-links">
+        <a href="../" aria-keyshortcuts="H" data-cuelume-toggle data-cuelume-hover="tick"><span class="shortcut" aria-hidden="true">[h]</span> Home</a>
+        <a href="./" aria-current="page" aria-keyshortcuts="P" data-cuelume-toggle data-cuelume-hover="tick"><span class="shortcut" aria-hidden="true">[p]</span> Projects</a>
+        <a href="../#education" data-cuelume-toggle data-cuelume-hover="tick">Education</a>
+        <a href="../#contact" data-cuelume-toggle data-cuelume-hover="tick">Contact</a>
+      </div>
+      <div class="nav-controls">
+        <button id="sound-switch" type="button" aria-label="Enable click sounds" aria-pressed="false" aria-keyshortcuts="S"><span class="shortcut" aria-hidden="true">[s]</span> Sound</button>
+        <button id="theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false" aria-keyshortcuts="T D" data-cuelume-toggle data-cuelume-hover="tick"><span class="shortcut" aria-hidden="true">[t]</span> Theme</button>
+        <button id="motion-switch" type="button" aria-label="Pause animations" title="Pause animations" aria-pressed="false"><span data-icon="pause"></span></button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="shell projects-page" id="main">
+    <div class="cover projects-cover" aria-hidden="true"><div class="cover-image"></div></div>
+    <h1>Projects</h1>
+    <div class="section" id="projects">
+      <section aria-labelledby="projects-title">
+        <div class="section-heading"><h2 id="projects-title">Featured Projects</h2></div>
+        <div class="project-grid" id="project-grid"></div>
+      </section>
+      <section class="section" id="more-projects" aria-labelledby="more-projects-title">
+        <div class="section-heading"><h2 id="more-projects-title">More Projects</h2></div>
+        <ul class="project-list" id="project-list" role="list"></ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="shell footer-links">
+      <span id="footer-name">Personal portfolio</span>
+      <a href="#home">Back to top</a>
+    </div>
+    <div class="footer-landscape" aria-hidden="true">
+      <img src="../assets/desert-footer.webp" width="2172" height="724" alt="" loading="lazy" decoding="async">
+    </div>
+  </footer>
+
+  <dialog id="project-dialog" aria-labelledby="dialog-project-name" aria-describedby="dialog-project-description">
+    <div class="dialog-inner">
+      <header class="dialog-header">
+        <div>
+          <p class="dialog-type"></p>
+          <h2 class="dialog-title" id="dialog-project-name"></h2>
+        </div>
+        <div class="dialog-actions">
+          <div class="dialog-links"></div>
+          <button type="button" class="icon-button close-dialog" aria-label="Close project" title="Close project" data-icon="close" autofocus></button>
+        </div>
+      </header>
+      <p class="dialog-description" id="dialog-project-description"></p>
+      <img class="dialog-image" width="1056" height="660" alt="" hidden>
+      <div class="project-benchmark" id="dialog-benchmark" hidden></div>
+      <section class="dialog-stack" aria-labelledby="dialog-stack-title" hidden>
+        <h3 id="dialog-stack-title">Built with</h3>
+        <ul class="tags"></ul>
+      </section>
+    </div>
+  </dialog>
+</body>
+</html>
