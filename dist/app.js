@@ -1,6 +1,7 @@
 "use strict";
 
 const profile = window.portfolio;
+const siteRoot = new URL(".", document.currentScript.src);
 const root = document.documentElement;
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -26,6 +27,7 @@ const icons = {
   pause: '<path d="M9 5v14m6-14v14"/>',
   play: '<path d="m9 5 11 7-11 7Z"/>',
   close: '<path d="m6 6 12 12M18 6 6 18"/>',
+  external: '<path d="M6 18 18 6M8 6h10v10"/>',
   github: '<path d="M9 19c-3 1-3-1-4-1m10 4v-3.2c0-.8-.3-1.4-.8-1.8 3-.3 5.8-1.4 5.8-6A5 5 0 0 0 18.7 8 5 5 0 0 0 18.5 4S17.4 3.7 15 5a12 12 0 0 0-6 0C6.6 3.7 5.5 4 5.5 4a5 5 0 0 0-.2 4A5 5 0 0 0 4 11c0 4.6 2.8 5.7 5.8 6-.5.4-.8 1-.8 1.8V22"/>',
   linkedin: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v6m0-9v.1m4 9v-6m0 2a2.5 2.5 0 0 1 5 0v4"/>',
   x: '<path d="M4 4h4l12 16h-4L4 4Zm15 0-6 7m-2 2-7 7"/>',
@@ -48,6 +50,7 @@ function make(tag, className, text) {
 function addLink(parent, label, url, iconName) {
   const link = make("a", "pill-link");
   link.href = url;
+  addPressCue(link);
   if (iconName) link.innerHTML = icon(iconName);
   link.append(document.createTextNode(label));
   parent.append(link);
@@ -68,59 +71,10 @@ function updatePressed(button, value, label, iconName) {
     button.setAttribute("aria-label", label);
     button.title = label;
   }
-  if (iconName) button.innerHTML = icon(iconName);
+  if (iconName) (button.querySelector("[data-icon]") || button).innerHTML = icon(iconName);
 }
 
 $$("[data-icon]").forEach((node) => { node.innerHTML = icon(node.dataset.icon); });
-const displayName = profile.name || "Your Name";
-$("#name").textContent = displayName;
-$("#footer-name").textContent = profile.name || "Personal portfolio";
-if (profile.name) document.title = displayName + " · Portfolio";
-if (profile.bio) {
-  $("#bio").textContent = profile.bio;
-  $('meta[name="description"]').content = profile.bio;
-}
-if (profile.location) {
-  $("#location").textContent = profile.location;
-  $("#location").hidden = false;
-}
-
-const role = $("#role");
-const roles = profile.roles.filter(Boolean);
-let roleIndex = 0;
-if (roles.length) {
-  role.textContent = roles[0];
-  $("#role-accessible").textContent = roles[0];
-}
-if (roles.length > 1) {
-  setInterval(() => {
-    if (reducedMotion.matches || root.classList.contains("art-paused") || document.hidden) return;
-    roleIndex = (roleIndex + 1) % roles.length;
-    role.textContent = roles[roleIndex];
-    role.classList.remove("changing");
-    requestAnimationFrame(() => requestAnimationFrame(() => role.classList.add("changing")));
-  }, 3000);
-}
-
-const coverImage = $(".cover-image");
-coverImage.style.backgroundImage = "url(" + JSON.stringify(profile.artwork.cover) + ")";
-const avatar = $("#avatar");
-const avatarImage = $("#avatar img");
-avatarImage.src = profile.artwork.avatar;
-avatarImage.alt = profile.artwork.avatarAlt;
-let alternate = false;
-$("#avatar-switch").addEventListener("click", () => {
-  alternate = !alternate;
-  if (profile.artwork.alternateAvatar) {
-    avatarImage.src = alternate ? profile.artwork.alternateAvatar : profile.artwork.avatar;
-  } else {
-    avatar.classList.toggle("mono", alternate);
-  }
-  avatar.classList.remove("switching");
-  requestAnimationFrame(() => avatar.classList.add("switching"));
-  updatePressed($("#avatar-switch"), alternate, alternate ? "Restore original avatar style" : "Switch avatar style");
-});
-
 const motionButton = $("#motion-switch");
 function setArtworkMotion(paused) {
   root.classList.toggle("art-paused", paused);
@@ -134,144 +88,247 @@ motionButton.addEventListener("click", () => {
 setArtworkMotion(previous("portfolio-artwork-paused") === "true");
 
 const soundButton = $("#sound-switch");
-const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+const clickSounds = window.Cuelume;
 let sound = false;
-let audioContext;
-let soundRequest = 0;
 
 function setClickSounds(enabled) {
   sound = enabled;
-  updatePressed(soundButton, sound, sound ? "Mute click sounds" : "Enable click sounds", sound ? "volume" : "mute");
+  clickSounds?.setEnabled(enabled);
+  updatePressed(soundButton, sound, sound ? "Mute click sounds" : "Enable click sounds");
 }
 
-function playClickSound() {
-  if (!sound || audioContext?.state !== "running") return;
-  const tone = audioContext.createOscillator();
-  const gain = audioContext.createGain();
-  const start = audioContext.currentTime;
-  tone.frequency.setValueAtTime(470, start);
-  tone.frequency.exponentialRampToValueAtTime(230, start + .09);
-  gain.gain.setValueAtTime(.045, start);
-  gain.gain.exponentialRampToValueAtTime(.001, start + .09);
-  tone.connect(gain).connect(audioContext.destination);
-  tone.start(start);
-  tone.stop(start + .1);
+function addPressCue(control, hover = "tick") {
+  control.dataset.cuelumeHover = hover;
+  control.dataset.cuelumePress = "";
+  control.dataset.cuelumeRelease = "";
 }
 
-if (!AudioContextClass) {
+if (!clickSounds || !(window.AudioContext || window.webkitAudioContext)) {
   soundButton.disabled = true;
   updatePressed(soundButton, false, "Click sounds unavailable");
+} else {
+  try { sound = sessionStorage.getItem("portfolio-sound") === "true"; } catch {}
+  setClickSounds(sound);
+  clickSounds.bind();
 }
 
-soundButton.addEventListener("click", async () => {
-  const request = ++soundRequest;
+soundButton.addEventListener("click", () => {
   setClickSounds(!sound);
-  if (!sound) return;
-
-  try {
-    audioContext ||= new AudioContextClass();
-    await audioContext.resume();
-    if (request === soundRequest) playClickSound();
-  } catch {
-    if (request === soundRequest) setClickSounds(false);
-  }
+  try { sessionStorage.setItem("portfolio-sound", String(sound)); } catch {}
+  if (sound) clickSounds.play("toggle");
 });
 document.addEventListener("click", (event) => {
-  if (soundButton.contains(event.target) || !event.target.closest("button, a")) return;
-  playClickSound();
+  const control = event.target.closest("button, a");
+  if (!sound || !control || control === soundButton || control.hasAttribute("data-cuelume-toggle")) return;
+  if (!control.hasAttribute("data-cuelume-press") || event.detail === 0) clickSounds.play("press");
 });
 
-for (let index = 0; index < 18; index++) {
-  const ember = make("span", "ember");
-  ember.style.setProperty("--left", (index * 53 % 101) + "%");
-  ember.style.setProperty("--size", (1 + index % 4) + "px");
-  ember.style.setProperty("--period", (6 + index % 7) + "s");
-  ember.style.setProperty("--delay", (-index * .79) + "s");
-  ember.style.setProperty("--wind", (44 + index % 7 * 9) + "px");
-  $(".cover-embers").append(ember);
+const projectsPage = root.dataset.page === "projects";
+$("#footer-name").textContent = profile.name || "Personal portfolio";
+const coverImage = $(".cover-image");
+if (coverImage) coverImage.style.backgroundImage = "url(" + JSON.stringify(new URL(profile.artwork.cover, siteRoot)) + ")";
+
+function initHero() {
+  const displayName = profile.name || "Your Name";
+  $("#name").textContent = displayName;
+  if (profile.bio) {
+    $("#bio").textContent = profile.bio;
+    $('meta[name="description"]').content = profile.bio;
+  }
+  if (profile.location) {
+    $("#location").textContent = profile.location;
+    $("#location").hidden = false;
+  }
+
+  const role = $("#role");
+  const roles = profile.roles.filter(Boolean);
+  let roleIndex = 0;
+  if (roles.length) {
+    role.textContent = roles[0];
+    $("#role-accessible").textContent = roles[0];
+  }
+  if (roles.length > 1) {
+    setInterval(() => {
+      if (reducedMotion.matches || root.classList.contains("art-paused") || document.hidden) return;
+      roleIndex = (roleIndex + 1) % roles.length;
+      role.textContent = roles[roleIndex];
+      role.classList.remove("changing");
+      requestAnimationFrame(() => requestAnimationFrame(() => role.classList.add("changing")));
+    }, 3000);
+  }
+
+  const avatar = $("#avatar");
+  const avatarImage = $("#avatar img");
+  avatarImage.src = profile.artwork.avatar;
+  avatarImage.alt = profile.artwork.avatarAlt;
+  let alternate = false;
+  $("#avatar-switch").addEventListener("click", () => {
+    alternate = !alternate;
+    if (profile.artwork.alternateAvatar) {
+      avatarImage.src = alternate ? profile.artwork.alternateAvatar : profile.artwork.avatar;
+    } else {
+      avatar.classList.toggle("mono", alternate);
+    }
+    avatar.classList.remove("switching");
+    requestAnimationFrame(() => avatar.classList.add("switching"));
+    updatePressed($("#avatar-switch"), alternate, alternate ? "Restore original avatar style" : "Switch avatar style");
+  });
+
+  avatar.addEventListener("pointermove", (event) => {
+    if (event.pointerType !== "mouse" || reducedMotion.matches || root.classList.contains("art-paused")) return;
+    const box = avatar.getBoundingClientRect();
+    avatar.style.setProperty("--tilt-x", (.5 - (event.clientY - box.top) / box.height) * 13 + "deg");
+    avatar.style.setProperty("--tilt-y", ((event.clientX - box.left) / box.width - .5) * 13 + "deg");
+  });
+  avatar.addEventListener("pointerleave", () => {
+    avatar.style.removeProperty("--tilt-x");
+    avatar.style.removeProperty("--tilt-y");
+  });
+
+  for (let index = 0; index < 18; index++) {
+    const ember = make("span", "ember");
+    ember.style.setProperty("--left", (index * 53 % 101) + "%");
+    ember.style.setProperty("--size", (1 + index % 4) + "px");
+    ember.style.setProperty("--period", (6 + index % 7) + "s");
+    ember.style.setProperty("--delay", (-index * .79) + "s");
+    ember.style.setProperty("--wind", (44 + index % 7 * 9) + "px");
+    $(".cover-embers").append(ember);
+  }
+
+  for (const item of profile.socials) {
+    const wrapper = make("li");
+    addLink(wrapper, item.label, item.url, item.icon);
+    $("#socials").append(wrapper);
+  }
+  if (profile.email) {
+    const wrapper = make("li");
+    addLink(wrapper, "Email", "mailto:" + profile.email, "mail");
+    $("#socials").append(wrapper);
+  }
+  $("#socials").hidden = !$("#socials").children.length;
+
+  const listenBrainzUser = profile.listenBrainzUser?.trim();
+  if (listenBrainzUser) {
+    const card = $("#listening");
+    const status = card.querySelector(".listening-status");
+    const trackName = card.querySelector(".listening-track");
+    const artistName = card.querySelector(".listening-artist");
+    const userPath = encodeURIComponent(listenBrainzUser);
+    const api = "https://api.listenbrainz.org/1/user/" + userPath + "/";
+    card.querySelector(".listening-history").href = "https://listenbrainz.org/user/" + userPath + "/";
+    card.hidden = false;
+
+    async function getTrack(path) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 5500);
+      try {
+        const response = await fetch(api + path, { signal: controller.signal });
+        if (!response.ok) throw new Error("Unable to read listening activity");
+        const data = await response.json();
+        const track = data.payload?.listens?.[0]?.track_metadata;
+        return track?.track_name ? track : undefined;
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+
+    function showListening(label, track) {
+      status.textContent = label;
+      trackName.textContent = track?.track_name || "";
+      artistName.textContent = track?.artist_name || "";
+      trackName.hidden = !trackName.textContent;
+      artistName.hidden = !artistName.textContent;
+    }
+
+    async function refreshListening() {
+      const nowPlaying = await getTrack("playing-now").catch(() => undefined);
+      if (nowPlaying) {
+        showListening("Now playing", nowPlaying);
+        return;
+      }
+      try {
+        const latest = await getTrack("listens?count=1");
+        showListening(latest ? "Last played" : "No listening activity yet", latest);
+      } catch {
+        showListening("Listening activity unavailable");
+      }
+    }
+
+    refreshListening();
+    setInterval(() => {
+      if (!document.hidden) refreshListening();
+    }, 60000);
+  }
+
+  const stackColors = ["#83b8f8", "#c195ed", "#e8a873", "#90cbaa", "#eac669"];
+  const ticker = $("#stack-track");
+  const stackSet = make("ul", "ticker-set");
+  profile.stack.forEach((item, index) => {
+    const chip = make("li", "", item);
+    chip.style.setProperty("--chip", stackColors[index % stackColors.length]);
+    stackSet.append(chip);
+  });
+  const stackCopy = stackSet.cloneNode(true);
+  stackCopy.setAttribute("aria-hidden", "true");
+  ticker.append(stackSet, stackCopy);
+  $("#stack").hidden = !profile.stack.length;
+  $("#stack-note").hidden = !profile.sampleStack;
+  new ResizeObserver(() => {
+    ticker.classList.toggle("still", stackSet.offsetWidth <= ticker.parentElement.clientWidth);
+  }).observe(ticker.parentElement);
 }
 
-for (const item of profile.socials) {
-  const wrapper = make("li");
-  addLink(wrapper, item.label, item.url, item.icon);
-  $("#socials").append(wrapper);
+function renderSubmissions(list, submissions) {
+  for (const submission of submissions) {
+    const item = make("li", "submission-row");
+    const heading = make("h3");
+    addLink(heading, submission.title, submission.url, "github");
+    const metadata = make("p", "muted", submission.repository + " #" + submission.number + " · " + submission.status);
+    item.append(heading, metadata);
+    list.append(item);
+  }
 }
-if (profile.email) {
-  const wrapper = make("li");
-  addLink(wrapper, "Email", "mailto:" + profile.email, "mail");
-  $("#socials").append(wrapper);
-}
-$("#socials").hidden = !$("#socials").children.length;
 
-const listenBrainzUser = profile.listenBrainzUser?.trim();
-if (listenBrainzUser) {
-  const card = $("#listening");
-  const status = card.querySelector(".listening-status");
-  const trackName = card.querySelector(".listening-track");
-  const artistName = card.querySelector(".listening-artist");
-  const userPath = encodeURIComponent(listenBrainzUser);
-  const api = "https://api.listenbrainz.org/1/user/" + userPath + "/";
-  card.querySelector(".listening-history").href = "https://listenbrainz.org/user/" + userPath + "/";
-  card.hidden = false;
+function renderHomeSections() {
+  const current = profile.projects.find(project => project.title === profile.currentlyBuilding);
+  if (current) {
+    $("#current-project").append(projectRow(current, "article"));
+    $("#currently-building").hidden = false;
+  }
 
-  async function getTrack(path) {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 5500);
-    try {
-      const response = await fetch(api + path, { signal: controller.signal });
-      if (!response.ok) throw new Error("Unable to read listening activity");
-      const data = await response.json();
-      const track = data.payload?.listens?.[0]?.track_metadata;
-      return track?.track_name ? track : undefined;
-    } finally {
-      clearTimeout(timeout);
+  const upstream = profile.openSource || [];
+  renderSubmissions($("#submission-list"), upstream);
+  $("#open-source").hidden = !upstream.length;
+
+  for (const [section, entries] of [["education", profile.education], ["experience", profile.experience], ["writing", profile.writing]]) {
+    if (!entries?.length) continue;
+    $("#" + section).hidden = false;
+    $('.nav-links a[href="#' + section + '"]').hidden = false;
+    for (const entry of entries) {
+      const item = make(entry.url ? "article" : "details", "entry");
+      const title = [entry.role || entry.title, entry.organization, entry.dates].filter(Boolean).join(" · ");
+      if (entry.url) addLink(item, title, entry.url, "book");
+      else item.append(make("summary", "", title));
+      item.append(make("p", "muted", entry.description || entry.summary));
+      $("#" + section + "-items").append(item);
     }
   }
 
-  function showListening(label, track) {
-    status.textContent = label;
-    trackName.textContent = track?.track_name || "";
-    artistName.textContent = track?.artist_name || "";
-    trackName.hidden = !trackName.textContent;
-    artistName.hidden = !artistName.textContent;
+  const contact = $("#contact-method");
+  if (profile.email || profile.resume || profile.socials.length) contact.replaceChildren();
+  if (profile.email) addLink(contact, "Email me", "mailto:" + profile.email, "mail");
+  for (const item of profile.socials) addLink(contact, item.label, item.url, item.icon);
+  const resume = $("#resume-slot");
+  if (profile.resume) {
+    resume.replaceChildren();
+    addLink(resume, "View résumé", profile.resume, "briefcase");
   }
-
-  async function refreshListening() {
-    const nowPlaying = await getTrack("playing-now").catch(() => undefined);
-    if (nowPlaying) {
-      showListening("Now playing", nowPlaying);
-      return;
-    }
-    try {
-      const latest = await getTrack("listens?count=1");
-      showListening(latest ? "Last played" : "No listening activity yet", latest);
-    } catch {
-      showListening("Listening activity unavailable");
-    }
-  }
-
-  refreshListening();
-  setInterval(() => {
-    if (!document.hidden) refreshListening();
-  }, 60000);
 }
 
-const stackColors = ["#83b8f8", "#c195ed", "#e8a873", "#90cbaa", "#eac669"];
-const ticker = $("#stack-track");
-const stackSet = make("ul", "ticker-set");
-profile.stack.forEach((item, index) => {
-  const chip = make("li", "", item);
-  chip.style.setProperty("--chip", stackColors[index % stackColors.length]);
-  stackSet.append(chip);
-});
-const stackCopy = stackSet.cloneNode(true);
-stackCopy.setAttribute("aria-hidden", "true");
-ticker.append(stackSet, stackCopy);
-$("#stack").hidden = !profile.stack.length;
-$("#stack-note").hidden = !profile.sampleStack;
-new ResizeObserver(() => {
-  ticker.classList.toggle("still", stackSet.offsetWidth <= ticker.parentElement.clientWidth);
-}).observe(ticker.parentElement);
+if (!projectsPage) {
+  initHero();
+  renderHomeSections();
+}
 
 function renderTags(list, items) {
   list.replaceChildren(...(items || []).map((item) => make("li", "", item)));
@@ -283,7 +340,7 @@ async function loadContributions() {
   if (!status) return;
 
   try {
-    const response = await fetch("assets/github-contributions.json");
+    const response = await fetch(new URL("assets/github-contributions.json", siteRoot));
     if (!response.ok) throw new Error("Unable to load contribution calendar");
     const { weeks, totalContributions } = await response.json();
     const grid = $(".contribution-grid");
@@ -360,6 +417,8 @@ const projectGrid = $("#project-grid");
 const dialog = $("#project-dialog");
 const projectLinks = dialog.querySelector(".dialog-links");
 const dialogBenchmark = $("#dialog-benchmark");
+const dialogImage = $(".dialog-image");
+const dialogStack = $(".dialog-stack");
 let projectTrigger;
 
 function renderBenchmark(container, benchmark) {
@@ -370,18 +429,28 @@ function renderBenchmark(container, benchmark) {
   }
 }
 
-function addProjectRepository(container, project) {
-  const link = addLink(container, "GitHub", project.repository, "github");
-  link.setAttribute("aria-label", project.title + " on GitHub");
+function addProjectAction(url, label, iconName) {
+  if (!url) return;
+  const link = make("a", "icon-button");
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.setAttribute("aria-label", label);
+  link.title = label;
+  link.innerHTML = icon(iconName);
+  addPressCue(link);
+  projectLinks.append(link);
 }
 
-function projectTitle(project, container) {
-  if (!project.appUrl) return null;
-  container.classList.add("has-live-app");
-  const link = make("a", "project-app-link", project.title);
-  link.href = project.appUrl;
-  link.setAttribute("aria-label", "Open " + project.title + " app");
-  return link;
+function projectHeading(project) {
+  const heading = make("h3");
+  const trigger = make("button", "project-trigger", project.title);
+  trigger.type = "button";
+  trigger.setAttribute("aria-haspopup", "dialog");
+  addPressCue(trigger, "whisper");
+  trigger.addEventListener("click", () => openProject(project, trigger));
+  heading.append(trigger);
+  return heading;
 }
 
 function openProject(project, trigger) {
@@ -390,149 +459,183 @@ function openProject(project, trigger) {
   dialog.querySelector(".dialog-type").textContent = project.category;
   dialog.querySelector(".dialog-description").textContent = project.details || project.description;
   renderBenchmark(dialogBenchmark, project.benchmark);
-  renderTags(dialog.querySelector(".tags"), project.stack);
+  renderTags(dialogStack.querySelector(".tags"), project.stack);
+  dialogStack.hidden = !project.stack?.length;
+  dialogImage.hidden = !project.preview;
+  if (project.preview) {
+    dialogImage.alt = project.preview.alt;
+    dialogImage.src = new URL(project.preview.image, siteRoot);
+  } else {
+    dialogImage.removeAttribute("src");
+    dialogImage.alt = "";
+  }
   projectLinks.replaceChildren();
-  addProjectRepository(projectLinks, project);
+  addProjectAction(project.appUrl, "Open " + project.title + " app", "external");
+  addProjectAction(project.repository, project.title + " on GitHub", "github");
   dialog.showModal();
+  dialog.scrollTop = 0;
+  hoveredProject = focusedProject = null;
+  updateProjectPreview();
 }
 $(".close-dialog").addEventListener("click", () => dialog.close());
 dialog.addEventListener("click", (event) => {
   if (event.target === dialog) dialog.close();
 });
-dialog.addEventListener("close", () => projectTrigger?.focus());
+dialog.addEventListener("close", () => {
+  if (document.activeElement === document.body || dialog.contains(document.activeElement)) {
+    projectTrigger?.focus({ preventScroll: true });
+  }
+  hoveredProject = focusedProject = null;
+  updateProjectPreview();
+});
+function appendProjectPreview(container, project) {
+  if (!project.preview) return;
+  const { image, video, alt } = project.preview;
+  const figure = make("figure", "project-preview");
+  const media = make("div", "project-media");
+  const screenshot = make("img");
+  screenshot.src = new URL(image, siteRoot);
+  screenshot.alt = alt;
+  screenshot.loading = "lazy";
+  screenshot.decoding = "async";
+  screenshot.width = 1056;
+  screenshot.height = 660;
+  media.append(screenshot);
+  if (video) {
+    const clip = make("video", "project-preview-clip");
+    clip.dataset.src = new URL(video, siteRoot);
+    clip.preload = "none";
+    clip.defaultMuted = true;
+    clip.muted = true;
+    clip.playsInline = true;
+    clip.loop = true;
+    clip.setAttribute("aria-hidden", "true");
+    clip.addEventListener("playing", () => clip.classList.add("playing"));
+    clip.addEventListener("pause", () => clip.classList.remove("playing"));
+    clip.addEventListener("error", () => clip.classList.remove("playing"));
+    media.append(clip);
+  }
+  const caption = make("figcaption", "project-preview-caption", project.title);
+  caption.setAttribute("aria-hidden", "true");
+  figure.append(media, caption);
+  container.append(figure);
+}
+
 profile.projects.forEach((project) => {
   const article = make("article", "project-card");
-  if (project.preview) {
-    const { image, video, alt } = project.preview;
-    const figure = make("figure", "project-preview");
-    const screenshot = make("img");
-    screenshot.src = image;
-    screenshot.alt = alt;
-    screenshot.loading = "lazy";
-    screenshot.decoding = "async";
-    screenshot.width = 1056;
-    screenshot.height = 660;
-    figure.append(screenshot);
-    if (video) {
-      const clip = make("video", "project-preview-clip");
-      clip.dataset.src = video;
-      clip.preload = "none";
-      clip.defaultMuted = true;
-      clip.muted = true;
-      clip.playsInline = true;
-      clip.loop = true;
-      clip.setAttribute("aria-hidden", "true");
-      clip.addEventListener("playing", () => clip.classList.add("playing"));
-      clip.addEventListener("pause", () => clip.classList.remove("playing"));
-      clip.addEventListener("error", () => clip.classList.remove("playing"));
-      figure.append(clip);
-    }
-    article.append(figure);
-  }
+  appendProjectPreview(article, project);
 
   const body = make("div", "project-body");
-  const heading = make("h3");
-  const appLink = projectTitle(project, article);
-  if (appLink) {
-    heading.append(appLink);
-  } else {
-    const trigger = make("button", "", project.title);
-    trigger.type = "button";
-    trigger.setAttribute("aria-haspopup", "dialog");
-    trigger.addEventListener("click", () => openProject(project, trigger));
-    heading.append(trigger);
-  }
-  body.append(make("p", "project-category", project.category), heading, make("p", "project-description", project.description));
-  if (project.benchmark) {
-    const benchmark = make("div", "project-benchmark");
-    renderBenchmark(benchmark, project.benchmark);
-    body.append(benchmark);
-  }
-  const tags = make("ul", "tags");
-  renderTags(tags, project.stack);
-  const actions = make("div", "project-actions");
-  if (appLink) actions.append(make("span", "project-open", "Open app ↗"));
-  addProjectRepository(actions, project);
-  body.append(tags, actions);
+  body.append(projectHeading(project), make("p", "project-description", project.description));
   article.append(body);
   projectGrid.append(article);
 });
 if (!profile.projects.length) projectGrid.append(make("p", "muted", "Projects coming soon."));
 
+const projectList = $("#project-list");
+function projectRow(project, tag = "li") {
+  const row = make(tag, "project-row");
+  row.append(projectHeading(project), make("p", "project-description", project.description));
+  appendProjectPreview(row, project);
+  return row;
+}
+if (projectList) {
+  $("#more-projects").hidden = !profile.moreProjects.length;
+  projectList.append(...profile.moreProjects.map(project => projectRow(project)));
+}
+
 const projectClips = $$(".project-preview-clip");
-if (projectClips.length) {
-  const visibleClips = new Set();
-  function updatePreviews() {
-    const animate = !reducedMotion.matches && !root.classList.contains("art-paused") && !document.hidden;
-    for (const clip of projectClips) {
-      if (animate && visibleClips.has(clip)) {
-        if (!clip.hasAttribute("src")) clip.src = clip.dataset.src;
-        if (clip.paused) clip.play().catch(() => {});
-      } else if (!clip.paused) {
-        clip.pause();
-      }
+const visibleClips = new Set();
+let hoveredProject;
+let focusedProject;
+let previewProject;
+
+function updatePreviewPlayback() {
+  const animate = !dialog.open && !reducedMotion.matches && !root.classList.contains("art-paused") && !document.hidden;
+  const featuredClip = previewProject?.querySelector(".project-preview-clip");
+  for (const clip of projectClips) {
+    const shouldPlay = finePointer.matches ? clip === featuredClip : visibleClips.has(clip);
+    if (animate && shouldPlay) {
+      if (!clip.hasAttribute("src")) clip.src = clip.dataset.src;
+      if (clip.paused) clip.play().catch(() => {});
+    } else if (!clip.paused) {
+      clip.pause();
     }
   }
+}
+
+function positionPreview() {
+  if (!previewProject) return;
+  const bounds = previewProject.getBoundingClientRect();
+  const height = previewProject.querySelector(".project-preview").offsetHeight;
+  const below = innerHeight - bounds.bottom;
+  previewProject.classList.toggle("preview-above", below < height && bounds.top > below);
+}
+
+function updateProjectPreview() {
+  const next = finePointer.matches ? hoveredProject || focusedProject : null;
+  if (next !== previewProject) {
+    previewProject?.classList.remove("preview-open", "preview-above");
+    previewProject = next;
+    positionPreview();
+    previewProject?.classList.add("preview-open");
+  }
+  updatePreviewPlayback();
+}
+
+for (const preview of $$(".project-preview")) {
+  const project = preview.parentElement;
+  project.addEventListener("pointerenter", event => {
+    if (event.pointerType !== "mouse" || !finePointer.matches) return;
+    hoveredProject = project;
+    updateProjectPreview();
+  });
+  project.addEventListener("pointerleave", () => {
+    if (hoveredProject !== project) return;
+    hoveredProject = null;
+    updateProjectPreview();
+  });
+  project.addEventListener("focusin", () => {
+    if (!finePointer.matches) return;
+    focusedProject = project;
+    updateProjectPreview();
+  });
+  project.addEventListener("focusout", event => {
+    if (focusedProject !== project || project.contains(event.relatedTarget)) return;
+    focusedProject = null;
+    updateProjectPreview();
+  });
+}
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape" || !previewProject || dialog.open) return;
+  hoveredProject = focusedProject = null;
+  updateProjectPreview();
+});
+finePointer.addEventListener("change", () => {
+  hoveredProject = focusedProject = null;
+  updateProjectPreview();
+});
+addEventListener("resize", positionPreview);
+
+if (projectClips.length) {
   const previewObserver = new IntersectionObserver(entries => {
     for (const entry of entries) {
       if (entry.intersectionRatio >= .3) visibleClips.add(entry.target);
       else visibleClips.delete(entry.target);
     }
-    updatePreviews();
+    updatePreviewPlayback();
   }, { threshold: .3 });
   projectClips.forEach(clip => previewObserver.observe(clip));
-  motionButton.addEventListener("click", updatePreviews);
-  reducedMotion.addEventListener("change", updatePreviews);
-  document.addEventListener("visibilitychange", updatePreviews);
-}
-
-const projectList = $("#project-list");
-$("#more-projects").hidden = !profile.moreProjects.length;
-for (const project of profile.moreProjects) {
-  const row = make("li", "project-row");
-  const summary = make("div", "project-summary");
-  const heading = make("h3");
-  const appLink = projectTitle(project, row);
-  if (appLink) heading.append(appLink);
-  else heading.textContent = project.title;
-  summary.append(heading, make("p", "project-description", project.description));
-  const links = make("div", "project-row-links");
-  links.append(make("span", "project-category", project.category));
-  if (appLink) links.append(make("span", "project-open", "Open app ↗"));
-  addProjectRepository(links, project);
-  row.append(summary, links);
-  projectList.append(row);
-}
-
-for (const [section, entries] of [["education", profile.education], ["experience", profile.experience], ["writing", profile.writing]]) {
-  if (!entries?.length) continue;
-  $("#" + section).hidden = false;
-  $('.dock a[href="#' + section + '"]').hidden = false;
-  for (const entry of entries) {
-    const item = make(entry.url ? "article" : "details", "entry");
-    const title = [entry.role || entry.title, entry.organization, entry.dates].filter(Boolean).join(" · ");
-    if (entry.url) addLink(item, title, entry.url, "book");
-    else item.append(make("summary", "", title));
-    item.append(make("p", "muted", entry.description || entry.summary));
-    $("#" + section + "-items").append(item);
-  }
-}
-
-const contact = $("#contact-method");
-if (profile.email || profile.resume || profile.socials.length) contact.replaceChildren();
-if (profile.email) addLink(contact, "Email me", "mailto:" + profile.email, "mail");
-for (const item of profile.socials) addLink(contact, item.label, item.url, item.icon);
-const resume = $("#resume-slot");
-if (profile.resume) {
-  resume.replaceChildren();
-  addLink(resume, "View résumé", profile.resume, "briefcase");
+  motionButton.addEventListener("click", updatePreviewPlayback);
+  reducedMotion.addEventListener("change", updatePreviewPlayback);
+  document.addEventListener("visibilitychange", updatePreviewPlayback);
 }
 
 const themeButton = $("#theme-toggle");
 function syncTheme() {
   const isLight = root.dataset.theme === "light";
-  updatePressed(themeButton, isLight, isLight ? "Switch to dark mode" : "Switch to light mode", isLight ? "moon" : "sun");
-  $('meta[name="theme-color"]').content = isLight ? "#faf4eb" : "#12110f";
+  updatePressed(themeButton, isLight, isLight ? "Switch to dark mode" : "Switch to light mode");
+  $('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue("--bg").trim();
 }
 let themeRipple;
 function toggleTheme(event) {
@@ -560,9 +663,20 @@ function toggleTheme(event) {
 
 syncTheme();
 themeButton.addEventListener("click", toggleTheme);
-document.addEventListener("keydown", (event) => {
-  if (event.key.toLowerCase() === "d" && !event.altKey && !event.ctrlKey && !event.metaKey && !event.repeat && !dialog.open &&
-      !event.target.closest?.("input, textarea, select, [contenteditable]")) toggleTheme();
+const navShortcuts = new Map([
+  ["h", $('.nav-links a[aria-keyshortcuts="H"]')],
+  ["p", $('.nav-links a[aria-keyshortcuts="P"]')],
+  ["s", soundButton],
+  ["t", themeButton],
+  ["d", themeButton]
+]);
+$(".site-nav").addEventListener("keydown", (event) => {
+  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+      event.repeat || event.isComposing) return;
+  const shortcut = navShortcuts.get(event.key.toLowerCase());
+  if (!shortcut || shortcut.disabled) return;
+  event.preventDefault();
+  shortcut.click();
 });
 
 root.classList.add("js-motion");
@@ -576,51 +690,23 @@ const observer = new IntersectionObserver((entries) => {
 $$(".reveal").filter((node) => !node.hidden).forEach((node) => observer.observe(node));
 
 const progress = $(".reading-progress");
-const dock = $(".dock");
-const dockLinks = $$(".dock a").filter((link) => !link.hidden);
+const pageLink = $('.nav-links a[aria-current="page"]');
+const localLinks = $$('.nav-links a[href^="#"]:not([hidden])').filter(link => link !== pageLink);
 function updateReadingState() {
   const max = root.scrollHeight - innerHeight;
   progress.style.setProperty("--read", String(max > 0 ? Math.min(1, scrollY / max) : 0));
-  let active = dockLinks[0];
-  for (const link of dockLinks.slice(1)) {
+  let active = pageLink;
+  for (const link of localLinks) {
     if (document.querySelector(link.hash).getBoundingClientRect().top < innerHeight * .47) active = link;
   }
-  if (max > 0 && scrollY >= max - 4) active = dockLinks.at(-1);
-  for (const link of dockLinks) {
-    if (link === active) link.setAttribute("aria-current", "location");
+  for (const link of [pageLink, ...localLinks]) {
+    if (link === active) link.setAttribute("aria-current", link === pageLink ? "page" : "location");
     else link.removeAttribute("aria-current");
   }
 }
 addEventListener("scroll", updateReadingState, { passive: true });
 addEventListener("resize", updateReadingState);
 updateReadingState();
-
-function clearDockMotion() {
-  for (const item of dock.querySelectorAll("a, button")) {
-    item.style.removeProperty("--grow");
-    item.style.removeProperty("--lift");
-  }
-}
-dock.addEventListener("pointermove", (event) => {
-  if (event.pointerType !== "mouse" || reducedMotion.matches) return;
-  for (const item of dock.querySelectorAll("a:not([hidden]), button")) {
-    const itemCenter = dock.getBoundingClientRect().left + item.offsetLeft + item.offsetWidth / 2;
-    const focus = Math.max(0, 1 - Math.abs(event.clientX - itemCenter) / 82);
-    item.style.setProperty("--grow", 1 + focus * .15);
-    item.style.setProperty("--lift", -focus * 7 + "px");
-  }
-});
-dock.addEventListener("pointerleave", clearDockMotion);
-avatar.addEventListener("pointermove", (event) => {
-  if (event.pointerType !== "mouse" || reducedMotion.matches || root.classList.contains("art-paused")) return;
-  const box = avatar.getBoundingClientRect();
-  avatar.style.setProperty("--tilt-x", (.5 - (event.clientY - box.top) / box.height) * 13 + "deg");
-  avatar.style.setProperty("--tilt-y", ((event.clientX - box.left) / box.width - .5) * 13 + "deg");
-});
-avatar.addEventListener("pointerleave", () => {
-  avatar.style.removeProperty("--tilt-x");
-  avatar.style.removeProperty("--tilt-y");
-});
 
 const pointer = $(".cursor-ring");
 const cat = $(".companion");
@@ -647,15 +733,14 @@ function animatePointer() {
 }
 function syncPointerOptions() {
   const allowPointer = finePointer.matches && !reducedMotion.matches;
-  catButton.hidden = !allowPointer;
+  if (catButton) catButton.hidden = !allowPointer;
   cat.classList.toggle("active", allowPointer && catEnabled);
   if (!allowPointer) {
     pointerSeen = false;
     pointer.classList.remove("active");
-    clearDockMotion();
   }
 }
-catButton.addEventListener("click", () => {
+catButton?.addEventListener("click", () => {
   catEnabled = !catEnabled;
   updatePressed(catButton, catEnabled);
   syncPointerOptions();

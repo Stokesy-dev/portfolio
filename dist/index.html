@@ -4,25 +4,38 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="A personal developer portfolio featuring selected work, experiments, and notes.">
-  <meta name="theme-color" content="#12110f">
+  <meta name="theme-color" content="#17120f">
   <title>Soham Warad · Portfolio</title>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('portfolio-theme') || 'dark'; } catch {}</script>
   <link rel="icon" href="assets/favicon.png?v=yuta" type="image/png" sizes="64x64">
-  <link rel="stylesheet" href="style.css?v=20261207-project-previews">
-  <script src="profile.js?v=20261207-project-previews" defer></script>
-  <script src="app.js?v=20261207-project-previews" defer></script>
+  <link rel="stylesheet" href="style.css?v=20261209-desert">
+  <script src="profile.js?v=20261209-desert" defer></script>
+  <script src="assets/vendor/cuelume-0.1.2.js" defer></script>
+  <script src="app.js?v=20261209-desert" defer></script>
 </head>
 <body id="home">
   <a class="skip" href="#main">Skip to content</a>
   <div class="reading-progress" aria-hidden="true"></div>
   <div class="cursor-ring" aria-hidden="true"></div>
   <div class="companion" aria-hidden="true"></div>
-  <main class="shell" id="main">
-    <header class="masthead">
-      <a href="#home" class="brand"><span data-icon="spark"></span><span>Soham Warad</span></a>
-      <a href="#contact" class="mast-contact">Contact <span data-icon="mail"></span></a>
-    </header>
+  <header class="shell masthead">
+    <nav class="site-nav" aria-label="Main navigation">
+      <div class="nav-links">
+        <a href="#home" aria-current="page" aria-keyshortcuts="H" data-cuelume-toggle data-cuelume-hover="tick"><span class="shortcut" aria-hidden="true">[h]</span> Home</a>
+        <a href="projects/" aria-keyshortcuts="P" data-cuelume-toggle data-cuelume-hover="tick"><span class="shortcut" aria-hidden="true">[p]</span> Projects</a>
+        <a href="#education" data-cuelume-toggle data-cuelume-hover="tick" hidden>Education</a>
+        <a href="#experience" data-cuelume-toggle data-cuelume-hover="tick" hidden>Experience</a>
+        <a href="#writing" data-cuelume-toggle data-cuelume-hover="tick" hidden>Writing</a>
+        <a href="#contact" data-cuelume-toggle data-cuelume-hover="tick">Contact</a>
+      </div>
+      <div class="nav-controls">
+        <button id="sound-switch" type="button" aria-label="Enable click sounds" aria-pressed="false" aria-keyshortcuts="S"><span class="shortcut" aria-hidden="true">[s]</span> Sound</button>
+        <button id="theme-toggle" type="button" aria-label="Switch to light mode" aria-pressed="false" aria-keyshortcuts="T D" data-cuelume-toggle data-cuelume-hover="tick"><span class="shortcut" aria-hidden="true">[t]</span> Theme</button>
+      </div>
+    </nav>
+  </header>
 
+  <main class="shell" id="main">
     <section class="hero" aria-labelledby="name">
       <div class="cover"><div class="cover-image"></div><div class="cover-embers" aria-hidden="true"></div></div>
       <div class="profile-tools">
@@ -30,7 +43,7 @@
         <div class="avatar-actions">
           <button class="icon-button" id="avatar-switch" type="button" aria-label="Switch avatar style" aria-pressed="false" title="Switch avatar style" data-icon="spark"></button>
           <button class="icon-button" id="motion-switch" type="button" aria-label="Pause animations" aria-pressed="false" title="Pause animations" data-icon="pause"></button>
-        <button class="icon-button" id="sound-switch" type="button" aria-label="Enable click sounds" aria-pressed="false" title="Enable click sounds" data-icon="mute"></button>
+          <button class="icon-button" id="companion-toggle" type="button" aria-label="Toggle pixel cat" title="Toggle pixel cat" aria-pressed="false" data-icon="cat" hidden></button>
         </div>
         <p class="location" id="location" hidden></p>
       </div>
@@ -51,8 +64,13 @@
       </section>
     </section>
 
+    <section class="section reveal" id="currently-building" aria-labelledby="currently-building-title" hidden>
+      <div class="section-heading"><h2 id="currently-building-title">Currently building</h2></div>
+      <div id="current-project"></div>
+    </section>
+
     <section class="section reveal" id="stack" aria-labelledby="stack-title">
-      <div class="section-heading"><h2 id="stack-title">Tech stack</h2><span data-icon="code"></span></div>
+      <div class="section-heading"><h2 id="stack-title">Tech stack</h2></div>
       <div class="ticker"><div class="ticker-track" id="stack-track"></div></div>
       <p class="sample-note" id="stack-note" hidden>Sample tools</p>
     </section>
@@ -62,30 +80,33 @@
         <div class="section-heading"><h2 id="projects-title">Featured Projects</h2></div>
         <div class="project-grid" id="project-grid"></div>
       </section>
-      <section class="section reveal" id="more-projects" aria-labelledby="more-projects-title">
-        <div class="section-heading"><h2 id="more-projects-title">More Projects</h2></div>
-        <ul class="project-list" id="project-list" role="list"></ul>
-      </section>
+      <p class="project-index-link"><a class="pill-link" href="projects/">All projects <span aria-hidden="true">→</span></a></p>
     </div>
 
+    <section class="section reveal" id="open-source" aria-labelledby="open-source-title" hidden>
+      <div class="section-heading"><h2 id="open-source-title">Open Source</h2></div>
+      <ul class="submission-list" id="submission-list" role="list"></ul>
+      <p class="project-index-link"><a class="pill-link" href="https://github.com/search?q=is%3Apr+is%3Apublic+author%3AStokesy-dev+-user%3AStokesy-dev&amp;type=pullrequests">Open-source submissions on GitHub <span aria-hidden="true">↗</span></a></p>
+    </section>
+
     <section class="section reveal" id="education" aria-labelledby="education-title" hidden>
-      <div class="section-heading"><h2 id="education-title">Education</h2><span data-icon="school"></span></div>
+      <div class="section-heading"><h2 id="education-title">Education</h2></div>
       <div id="education-items"></div>
       <div id="resume-slot"><p class="muted">Résumé coming soon.</p></div>
     </section>
 
     <section class="section reveal" id="experience" aria-labelledby="experience-title" hidden>
-      <div class="section-heading"><h2 id="experience-title">Experience</h2><span data-icon="briefcase"></span></div>
+      <div class="section-heading"><h2 id="experience-title">Experience</h2></div>
       <div id="experience-items"></div>
     </section>
 
     <section class="section reveal" id="writing" aria-labelledby="writing-title" hidden>
-      <div class="section-heading"><h2 id="writing-title">Writing</h2><span data-icon="book"></span></div>
+      <div class="section-heading"><h2 id="writing-title">Writing</h2></div>
       <div id="writing-items"></div>
     </section>
 
     <section class="section contact reveal" id="contact" aria-labelledby="contact-title">
-      <div class="section-heading"><h2 id="contact-title">Let’s talk</h2><span data-icon="mail"></span></div>
+      <div class="section-heading"><h2 id="contact-title">Let’s talk</h2></div>
       <div id="contact-method"><p class="muted">Contact details coming soon.</p></div>
     </section>
     <section class="section reveal" id="github-activity" aria-labelledby="github-activity-title">
@@ -121,27 +142,25 @@
     </div>
   </footer>
 
-  <nav class="dock" aria-label="Main navigation">
-    <a href="#home" data-icon="home" aria-label="Home" data-label="Home" aria-current="location"></a>
-    <a href="#projects" data-icon="folder" aria-label="Projects" data-label="Projects"></a>
-    <a href="#education" data-icon="school" aria-label="Education" data-label="Education" hidden></a>
-    <a href="#experience" data-icon="briefcase" aria-label="Experience" data-label="Experience" hidden></a>
-    <a href="#writing" data-icon="book" aria-label="Writing" data-label="Writing" hidden></a>
-    <a href="#contact" data-icon="mail" aria-label="Contact" data-label="Contact"></a>
-    <button type="button" id="companion-toggle" data-icon="cat" aria-label="Toggle pixel cat" data-label="Pixel cat" aria-pressed="false"></button>
-    <span class="dock-divider" aria-hidden="true"></span>
-    <button type="button" id="theme-toggle" data-icon="sun" aria-label="Toggle theme" data-label="Theme (D)" aria-pressed="false"></button>
-  </nav>
-
-  <dialog id="project-dialog" aria-labelledby="dialog-project-name">
+  <dialog id="project-dialog" aria-labelledby="dialog-project-name" aria-describedby="dialog-project-description">
     <div class="dialog-inner">
-      <button type="button" class="icon-button close-dialog" aria-label="Close project" data-icon="close" autofocus></button>
-      <p class="dialog-type"></p>
-      <h2 class="dialog-title" id="dialog-project-name"></h2>
-      <p class="dialog-description"></p>
+      <header class="dialog-header">
+        <div>
+          <p class="dialog-type"></p>
+          <h2 class="dialog-title" id="dialog-project-name"></h2>
+        </div>
+        <div class="dialog-actions">
+          <div class="dialog-links"></div>
+          <button type="button" class="icon-button close-dialog" aria-label="Close project" title="Close project" data-icon="close" autofocus></button>
+        </div>
+      </header>
+      <p class="dialog-description" id="dialog-project-description"></p>
+      <img class="dialog-image" width="1056" height="660" alt="" hidden>
       <div class="project-benchmark" id="dialog-benchmark" hidden></div>
-      <ul class="tags"></ul>
-      <div class="dialog-links"></div>
+      <section class="dialog-stack" aria-labelledby="dialog-stack-title" hidden>
+        <h3 id="dialog-stack-title">Built with</h3>
+        <ul class="tags"></ul>
+      </section>
     </div>
   </dialog>
 </body>

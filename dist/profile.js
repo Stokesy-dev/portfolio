@@ -7,6 +7,37 @@ window.portfolio = {
   email: "waradsoham04@gmail.com",
   resume: "assets/soham-warad-resume.pdf",
   listenBrainzUser: "sohamwarad",
+  currentlyBuilding: "CloudForge",
+  openSource: [
+    {
+      repository: "Babel",
+      number: 1535,
+      title: "Reject negative plural indexes in PO files",
+      status: "Open",
+      url: "https://github.com/python-babel/babel/pull/1535"
+    },
+    {
+      repository: "LibCST",
+      number: 1494,
+      title: "Correct AsName assignment target annotations",
+      status: "Open",
+      url: "https://github.com/Instagram/LibCST/pull/1494"
+    },
+    {
+      repository: "Ansible Documentation",
+      number: 3997,
+      title: "Clarify where nested role variable directories are supported",
+      status: "Open",
+      url: "https://github.com/ansible/ansible-documentation/pull/3997"
+    },
+    {
+      repository: "Ansible",
+      number: 85567,
+      title: "Reject invalid DNF package names with brackets or question marks",
+      status: "Closed",
+      url: "https://github.com/ansible/ansible/pull/85567"
+    }
+  ],
   socials: [
     { label: "GitHub", icon: "github", url: "https://github.com/Stokesy-dev" },
     { label: "LinkedIn", icon: "linkedin", url: "https://www.linkedin.com/in/soham-warad-38019026b/" },
@@ -29,7 +60,8 @@ window.portfolio = {
         video: "assets/projects/cloudforge.mp4",
         alt: "CloudForge’s public walkthrough showing a simulated Docker build and its output."
       },
-      description: "A local deployment platform that builds Docker images from trusted GitHub repos, starts and stops containers, and tracks logs. The public walkthrough uses simulated Docker operations.",
+      description: "Build and run Docker containers from trusted GitHub repos on your machine.",
+      details: "CloudForge is a local deployment platform for building Docker images, starting and stopping containers, and tracking build and deployment logs. The public walkthrough uses simulated Docker operations.",
       stack: ["FastAPI", "Docker", "MySQL", "React"],
       repository: "https://github.com/Stokesy-dev/Cloudforge"
     },
@@ -42,7 +74,8 @@ window.portfolio = {
         video: "assets/projects/cpcoach.mp4",
         alt: "CPCoach’s guest demo with a practice recommendation, target rating, and topic history."
       },
-      description: "Get a practice recommendation from your Codeforces history and adjust the target with feedback. The guest flow demonstrates the loop with sample data.",
+      description: "Get Codeforces practice problems tailored to your weak topics and difficulty level.",
+      details: "CPCoach analyzes Codeforces submissions to identify weak topics and recommend unsolved problems at an appropriate rating. Give feedback on a recommendation to adjust the next target. The guest demo uses sample submissions.",
       stack: ["React", "TypeScript", "Express", "PostgreSQL"],
       repository: "https://github.com/Stokesy-dev/cp-coach"
     },
@@ -55,7 +88,8 @@ window.portfolio = {
         video: "assets/projects/refbot.mp4",
         alt: "RefBot’s IFAB 2024/25 rulebook interface and its sample football questions."
       },
-      description: "Ask about the IFAB 2024/25 Laws of the Game, then open the cited passage and physical PDF page.",
+      description: "Get football rulebook answers with page-level citations.",
+      details: "RefBot searches the IFAB 2024/25 Laws of the Game using hybrid retrieval. Each cited passage links to its page in the rulebook PDF so you can check the source.",
       benchmark: "After reindexing, dense hit@5 dropped from 20/26 to 19/26. On the updated index, hybrid retrieved all expected evidence for 20/26, versus 17/26 for dense.",
       stack: ["React", "TypeScript", "FastAPI", "FAISS"],
       repository: "https://github.com/Stokesy-dev/refbot-rag"
@@ -68,7 +102,8 @@ window.portfolio = {
         image: "assets/projects/financial-kpi.webp",
         alt: "Financial KPI Intelligence marking anomalies in synthetic e-commerce revenue."
       },
-      description: "A dashboard that compares forecasting models, detects anomalies, and uses SHAP to explain forecasts on synthetic business data.",
+      description: "Compare forecasts and spot anomalies in synthetic business data.",
+      details: "The dashboard compares forecasting models, flags anomalies in business KPIs, and uses SHAP to show which features drive predictions. It runs on synthetic business data.",
       stack: ["Python", "Prophet", "ARIMA", "SHAP"],
       repository: "https://github.com/Stokesy-dev/Financial-kpi"
     }
@@ -78,38 +113,52 @@ window.portfolio = {
       title: "Pune Metro Ticketing System",
       appUrl: "https://pune-metro-ticketing-system.onrender.com/",
       category: "Full Stack",
-      description: "Choose stations, check a fare, and book, view or cancel a ticket in an unofficial demo with simulated payments.",
+      preview: {
+        image: "assets/projects/pune-metro.webp",
+        alt: "MetroPulse’s unofficial demo with its station selection form and sample route."
+      },
+      description: "Plan a Pune Metro journey and book a ticket in an unofficial demo.",
+      details: "A React and Flask booking MVP with a MySQL schema and a transactional booking flow. In the public demo you can select stations, check a fare, and book, view, or cancel a ticket with simulated payments.",
       repository: "https://github.com/Stokesy-dev/pune-metro-ticketing-system"
     },
     {
       title: "Real-Time Orders",
       category: "Backend",
-      description: "PostgreSQL LISTEN/NOTIFY and server-sent events push order updates without client polling.",
+      description: "Stream order updates to the browser as they happen.",
+      details: "PostgreSQL LISTEN/NOTIFY signals order changes to the backend. The backend forwards the updates through server-sent events so clients can stay current without polling.",
       repository: "https://github.com/Stokesy-dev/Atypical-Assignment"
     },
     {
       title: "RepoPulse",
       appUrl: "https://repopulse-9vvr.onrender.com/",
       category: "Developer Tools",
-      description: "Filter issue snapshots by label, age, and missing replies. The public dashboard uses a read-only synthetic repository.",
+      preview: {
+        image: "assets/projects/repopulse.webp",
+        alt: "RepoPulse’s triage dashboard showing issue filters and a synthetic repository snapshot."
+      },
+      description: "Find GitHub issues that need attention using triage filters.",
+      details: "RepoPulse is a FastAPI service that syncs GitHub issues and filters them by label, age, or missing replies. The public dashboard uses a read-only synthetic repository.",
       repository: "https://github.com/Stokesy-dev/RepoPulse"
     },
     {
       title: "Star Wars Character Network Analysis",
       category: "Data Visualization",
-      description: "An interactive graph of character relationships with centrality and community detection.",
+      description: "Explore Star Wars character relationships in an interactive graph.",
+      details: "The network visualization maps connections between characters. Centrality measures help identify influential characters, and community detection highlights groups within the network.",
       repository: "https://github.com/Stokesy-dev/character-network-analysis"
     },
     {
       title: "Parkinson’s UPDRS Estimator",
       category: "ML Research",
-      description: "A research prototype that compares voice-feature regression models using splits by subject.",
+      description: "Compare UPDRS regression models using voice features in a research prototype.",
+      details: "The project compares models that estimate UPDRS scores from voice features. The data is split by subject to keep recordings from the same participant out of both training and evaluation sets.",
       repository: "https://github.com/Stokesy-dev/Parkinson-s-UPDRS-Severity-Estimator"
     },
     {
       title: "Intelligent OCR",
       category: "Computer Vision",
-      description: "Digitizes document images with OpenCV preprocessing, Tesseract OCR, and entity extraction.",
+      description: "Extract text and entities from document images.",
+      details: "The pipeline preprocesses document images with OpenCV, recognizes their text with Tesseract, and extracts entities from the recognized text.",
       repository: "https://github.com/Stokesy-dev/intelligent-ocr-digitalization"
     }
   ],
