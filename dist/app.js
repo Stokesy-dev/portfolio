@@ -21,6 +21,8 @@ const icons = {
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1m0-14-1 1M6 18l-1 1"/>',
   moon: '<path d="M20 15A8 8 0 0 1 9 4a8.5 8.5 0 1 0 11 11Z"/>',
   code: '<path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18"/>',
+  terminal: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3m6 0h4"/>',
+  database: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0"/>',
   search: '<circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/>',
   document: '<path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/>',
   chart: '<path d="M4 4v16h16M8 16v-3m4 3V9m4 7V6"/>',
@@ -140,6 +142,18 @@ function initHero() {
     $("#location").hidden = false;
   }
 
+  const clock = $("#local-time");
+  const indiaTime = new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit", hour12: true
+  });
+  function updateClock() {
+    const now = new Date();
+    clock.dateTime = now.toISOString();
+    clock.textContent = indiaTime.format(now) + " IST";
+  }
+  updateClock();
+  setInterval(updateClock, 30000);
+
   const role = $("#role");
   const roles = profile.roles.filter(Boolean);
   let roleIndex = 0;
@@ -205,6 +219,11 @@ function initHero() {
     addLink(wrapper, "Email", "mailto:" + profile.email, "mail");
     $("#socials").append(wrapper);
   }
+  if (profile.resume) {
+    const wrapper = make("li");
+    addLink(wrapper, "Résumé", profile.resume, "document");
+    $("#socials").append(wrapper);
+  }
   $("#socials").hidden = !$("#socials").children.length;
 
   const listenBrainzUser = profile.listenBrainzUser?.trim();
@@ -261,21 +280,14 @@ function initHero() {
   }
 
   const stackColors = ["#83b8f8", "#c195ed", "#e8a873", "#90cbaa", "#eac669"];
-  const ticker = $("#stack-track");
-  const stackSet = make("ul", "ticker-set");
+  const skillList = $("#stack-track");
   profile.stack.forEach((item, index) => {
     const chip = make("li", "", item);
     chip.style.setProperty("--chip", stackColors[index % stackColors.length]);
-    stackSet.append(chip);
+    skillList.append(chip);
   });
-  const stackCopy = stackSet.cloneNode(true);
-  stackCopy.setAttribute("aria-hidden", "true");
-  ticker.append(stackSet, stackCopy);
   $("#stack").hidden = !profile.stack.length;
   $("#stack-note").hidden = !profile.sampleStack;
-  new ResizeObserver(() => {
-    ticker.classList.toggle("still", stackSet.offsetWidth <= ticker.parentElement.clientWidth);
-  }).observe(ticker.parentElement);
 }
 
 function renderSubmissions(list, submissions) {
@@ -290,12 +302,6 @@ function renderSubmissions(list, submissions) {
 }
 
 function renderHomeSections() {
-  const current = profile.projects.find(project => project.title === profile.currentlyBuilding);
-  if (current) {
-    $("#current-project").append(projectRow(current, "article"));
-    $("#currently-building").hidden = false;
-  }
-
   const upstream = profile.openSource || [];
   renderSubmissions($("#submission-list"), upstream);
   $("#open-source").hidden = !upstream.length;
@@ -429,7 +435,7 @@ function renderBenchmark(container, benchmark) {
   }
 }
 
-function addProjectAction(url, label, iconName) {
+function addProjectAction(container, url, label, iconName) {
   if (!url) return;
   const link = make("a", "icon-button");
   link.href = url;
@@ -439,7 +445,7 @@ function addProjectAction(url, label, iconName) {
   link.title = label;
   link.innerHTML = icon(iconName);
   addPressCue(link);
-  projectLinks.append(link);
+  container.append(link);
 }
 
 function projectHeading(project) {
@@ -470,8 +476,8 @@ function openProject(project, trigger) {
     dialogImage.alt = "";
   }
   projectLinks.replaceChildren();
-  addProjectAction(project.appUrl, "Open " + project.title + " app", "external");
-  addProjectAction(project.repository, project.title + " on GitHub", "github");
+  addProjectAction(projectLinks, project.appUrl, "Open " + project.title + " app", "external");
+  addProjectAction(projectLinks, project.repository, project.title + " on GitHub", "github");
   dialog.showModal();
   dialog.scrollTop = 0;
   hoveredProject = focusedProject = null;
@@ -526,15 +532,28 @@ profile.projects.forEach((project) => {
   appendProjectPreview(article, project);
 
   const body = make("div", "project-body");
-  body.append(projectHeading(project), make("p", "project-description", project.description));
+  const heading = make("div", "project-card-heading");
+  heading.append(projectHeading(project));
+  if (project.title === profile.currentlyBuilding) {
+    heading.append(make("span", "project-current", "Currently building"));
+  }
+  const footer = make("div", "project-card-footer");
+  const tags = make("ul", "tags");
+  renderTags(tags, project.stack);
+  const links = make("div", "project-card-links");
+  addProjectAction(links, project.appUrl, "Open " + project.title + " app", "external");
+  addProjectAction(links, project.repository, project.title + " on GitHub", "github");
+  footer.append(tags, links);
+  body.append(heading, make("p", "project-card-category", project.category),
+    make("p", "project-description", project.description), footer);
   article.append(body);
   projectGrid.append(article);
 });
 if (!profile.projects.length) projectGrid.append(make("p", "muted", "Projects coming soon."));
 
 const projectList = $("#project-list");
-function projectRow(project, tag = "li") {
-  const row = make(tag, "project-row");
+function projectRow(project) {
+  const row = make("li", "project-row");
   row.append(projectHeading(project), make("p", "project-description", project.description));
   appendProjectPreview(row, project);
   return row;
@@ -565,7 +584,7 @@ function updatePreviewPlayback() {
 }
 
 function positionPreview() {
-  if (!previewProject) return;
+  if (!previewProject?.classList.contains("project-row")) return;
   const bounds = previewProject.getBoundingClientRect();
   const height = previewProject.querySelector(".project-preview").offsetHeight;
   const below = innerHeight - bounds.bottom;
@@ -585,6 +604,20 @@ function updateProjectPreview() {
 
 for (const preview of $$(".project-preview")) {
   const project = preview.parentElement;
+  if (project.classList.contains("project-card")) {
+    project.addEventListener("pointermove", event => {
+      if (event.pointerType !== "mouse" || reducedMotion.matches || root.classList.contains("art-paused")) return;
+      const bounds = preview.getBoundingClientRect();
+      const horizontal = (event.clientX - bounds.left) / bounds.width - .5;
+      const vertical = (event.clientY - bounds.top) / bounds.height - .5;
+      preview.style.setProperty("--media-x", Math.max(-9, Math.min(9, horizontal * 18)) + "px");
+      preview.style.setProperty("--media-y", Math.max(-7, Math.min(7, vertical * 14)) + "px");
+    });
+    project.addEventListener("pointerleave", () => {
+      preview.style.removeProperty("--media-x");
+      preview.style.removeProperty("--media-y");
+    });
+  }
   project.addEventListener("pointerenter", event => {
     if (event.pointerType !== "mouse" || !finePointer.matches) return;
     hoveredProject = project;

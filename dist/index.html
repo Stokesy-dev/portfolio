@@ -1,17 +1,17 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="A personal developer portfolio featuring selected work, experiments, and notes.">
-  <meta name="theme-color" content="#17120f">
+  <meta name="theme-color" content="#f3e8d9">
   <title>Soham Warad · Portfolio</title>
-  <script>try { document.documentElement.dataset.theme = localStorage.getItem('portfolio-theme') || 'dark'; } catch {}</script>
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem('portfolio-theme') || 'light'; } catch {}</script>
   <link rel="icon" href="assets/favicon.png?v=yuta" type="image/png" sizes="64x64">
-  <link rel="stylesheet" href="style.css?v=20261209-desert">
-  <script src="profile.js?v=20261209-desert" defer></script>
+  <link rel="stylesheet" href="style.css?v=20261213-spacing">
+  <script src="profile.js?v=20261213-motion" defer></script>
   <script src="assets/vendor/cuelume-0.1.2.js" defer></script>
-  <script src="app.js?v=20261209-desert" defer></script>
+  <script src="app.js?v=20261213-motion" defer></script>
 </head>
 <body id="home">
   <a class="skip" href="#main">Skip to content</a>
@@ -22,6 +22,7 @@
     <nav class="site-nav" aria-label="Main navigation">
       <div class="nav-links">
         <a href="#home" aria-current="page" aria-keyshortcuts="H" data-cuelume-toggle data-cuelume-hover="tick"><span class="shortcut" aria-hidden="true">[h]</span> Home</a>
+        <a href="#about" data-cuelume-toggle data-cuelume-hover="tick">About</a>
         <a href="projects/" aria-keyshortcuts="P" data-cuelume-toggle data-cuelume-hover="tick"><span class="shortcut" aria-hidden="true">[p]</span> Projects</a>
         <a href="#education" data-cuelume-toggle data-cuelume-hover="tick" hidden>Education</a>
         <a href="#experience" data-cuelume-toggle data-cuelume-hover="tick" hidden>Experience</a>
@@ -38,19 +39,31 @@
   <main class="shell" id="main">
     <section class="hero" aria-labelledby="name">
       <div class="cover"><div class="cover-image"></div><div class="cover-embers" aria-hidden="true"></div></div>
-      <div class="profile-tools">
+      <div class="profile-heading">
         <div class="avatar" id="avatar"><img alt="Yuta Okkotsu in a white uniform against a black background" width="120" height="120" src="assets/yuta-okkotsu-pinterest.jpg"></div>
+        <div class="intro">
+          <h1 id="name">Soham Warad</h1>
+          <p class="role-line"><span id="role" aria-hidden="true">Full-Stack Developer</span><span class="sr-only" id="role-accessible">Full-Stack Developer</span></p>
+        </div>
+        <div class="profile-glyphs" aria-hidden="true">
+          <span class="profile-glyph" data-icon="code"></span>
+          <span class="profile-glyph" data-icon="terminal"></span>
+          <span class="profile-glyph" data-icon="database"></span>
+          <span class="profile-glyph" data-icon="spark"></span>
+          <span class="profile-glyph" data-icon="github"></span>
+          <span class="profile-glyph" data-icon="chart"></span>
+        </div>
+      </div>
+      <div class="profile-meta">
+        <p class="location" id="location" hidden></p>
+        <time id="local-time" title="Local time in India"></time>
         <div class="avatar-actions">
           <button class="icon-button" id="avatar-switch" type="button" aria-label="Switch avatar style" aria-pressed="false" title="Switch avatar style" data-icon="spark"></button>
           <button class="icon-button" id="motion-switch" type="button" aria-label="Pause animations" aria-pressed="false" title="Pause animations" data-icon="pause"></button>
           <button class="icon-button" id="companion-toggle" type="button" aria-label="Toggle pixel cat" title="Toggle pixel cat" aria-pressed="false" data-icon="cat" hidden></button>
         </div>
-        <p class="location" id="location" hidden></p>
       </div>
-      <div class="intro">
-        <h1 id="name">Soham Warad</h1>
-        <p class="role-line"><span id="role" aria-hidden="true">Full-Stack Developer</span><span class="sr-only" id="role-accessible">Full-Stack Developer</span></p>
-        <p class="bio" id="bio">A home for your projects, experiments, and the things you build along the way.</p>
+      <div class="profile-links">
         <ul class="socials" id="socials" aria-label="Social profiles" hidden></ul>
       </div>
       <section class="listening-card" id="listening" aria-label="Listening activity" hidden>
@@ -64,14 +77,14 @@
       </section>
     </section>
 
-    <section class="section reveal" id="currently-building" aria-labelledby="currently-building-title" hidden>
-      <div class="section-heading"><h2 id="currently-building-title">Currently building</h2></div>
-      <div id="current-project"></div>
+    <section class="section" id="about" aria-labelledby="about-title">
+      <div class="section-heading"><h2 id="about-title">About</h2></div>
+      <p class="bio" id="bio"></p>
     </section>
 
     <section class="section reveal" id="stack" aria-labelledby="stack-title">
-      <div class="section-heading"><h2 id="stack-title">Tech stack</h2></div>
-      <div class="ticker"><div class="ticker-track" id="stack-track"></div></div>
+      <div class="section-heading"><h2 id="stack-title">Skills</h2></div>
+      <ul class="skill-list" id="stack-track" role="list"></ul>
       <p class="sample-note" id="stack-note" hidden>Sample tools</p>
     </section>
 
@@ -82,6 +95,28 @@
       </section>
       <p class="project-index-link"><a class="pill-link" href="projects/">All projects <span aria-hidden="true">→</span></a></p>
     </div>
+
+    <section class="section reveal" id="github-activity" aria-labelledby="github-activity-title">
+      <div class="section-heading"><h2 id="github-activity-title">GitHub activity</h2></div>
+      <div class="contribution-card">
+        <p id="contribution-status" class="muted" role="status">Loading GitHub contributions…</p>
+        <div id="contribution-content" hidden>
+          <div class="contribution-scroll">
+            <div class="contribution-grid" aria-label="Daily contributions by week" role="group"></div>
+          </div>
+          <div class="contribution-footer">
+            <p id="contribution-total"></p>
+            <div class="contribution-legend" aria-label="Contribution intensity from less to more">
+              <span>Less</span>
+              <i data-level="0"></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><i data-level="4"></i>
+              <span>More</span>
+            </div>
+          </div>
+          <p id="contribution-detail" class="muted" role="status"></p>
+        </div>
+        <a class="activity-profile pill-link" href="https://github.com/Stokesy-dev">@Stokesy-dev on GitHub <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
 
     <section class="section reveal" id="open-source" aria-labelledby="open-source-title" hidden>
       <div class="section-heading"><h2 id="open-source-title">Open Source</h2></div>
@@ -108,26 +143,6 @@
     <section class="section contact reveal" id="contact" aria-labelledby="contact-title">
       <div class="section-heading"><h2 id="contact-title">Let’s talk</h2></div>
       <div id="contact-method"><p class="muted">Contact details coming soon.</p></div>
-    </section>
-    <section class="section reveal" id="github-activity" aria-labelledby="github-activity-title">
-      <div class="section-heading"><h2 id="github-activity-title">GitHub activity</h2></div>
-      <div class="contribution-card">
-        <p id="contribution-status" class="muted" role="status">Loading GitHub contributions…</p>
-        <div id="contribution-content" hidden>
-          <div class="contribution-scroll">
-            <div class="contribution-grid" aria-label="Daily contributions by week" role="group"></div>
-          </div>
-          <div class="contribution-footer">
-            <p id="contribution-total"></p>
-            <div class="contribution-legend" aria-label="Contribution intensity from less to more">
-              <span>Less</span>
-              <i data-level="0"></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><i data-level="4"></i>
-              <span>More</span>
-            </div>
-          </div>
-          <p id="contribution-detail" class="muted" role="status"></p>
-        </div>
-      </div>
     </section>
 
   </main>
