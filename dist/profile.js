@@ -86,7 +86,7 @@ window.portfolio = {
       preview: {
         image: "assets/projects/refbot.webp",
         video: "assets/projects/refbot.mp4",
-        alt: "RefBot’s IFAB 2024/25 rulebook interface and its sample football questions."
+        alt: "RefBot’s current IFAB 2024/25 interface with a topic sidebar and ruling search."
       },
       description: "Get football rulebook answers with page-level citations.",
       details: "RefBot searches the IFAB 2024/25 Laws of the Game using hybrid retrieval. Each cited passage links to its page in the rulebook PDF so you can check the source.",
