@@ -126,7 +126,6 @@ document.addEventListener("click", (event) => {
 });
 
 const projectsPage = root.dataset.page === "projects";
-$("#footer-name").textContent = profile.name || "Personal portfolio";
 const coverImage = $(".cover-image");
 if (coverImage) coverImage.style.backgroundImage = "url(" + JSON.stringify(new URL(profile.artwork.cover, siteRoot)) + ")";
 

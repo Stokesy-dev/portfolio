@@ -58,7 +58,11 @@ h1 { font-size: clamp(2.05rem, 5vw, 3.35rem); letter-spacing: -.047em; }
 .shell { width: min(790px, calc(100% - 40px)); margin-inline: auto; }
 .masthead, main.shell { background: var(--paper); border-inline: 1px solid var(--line); }
 .masthead { border-bottom: 1px solid var(--line); }
-main.shell { padding-bottom: 34px; }
+main.shell {
+  padding-bottom: 34px;
+  background: linear-gradient(var(--paper) calc(100% - 30px), var(--bg));
+  border-image: linear-gradient(var(--line) calc(100% - 30px), transparent) 1;
+}
 .site-nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px 22px; padding: 11px var(--gutter); font-size: .81rem; }
 .nav-links, .nav-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 20px; }
 .site-nav :is(a, button) { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0; border: 0; background: none; color: var(--muted); }
@@ -107,11 +111,11 @@ main.shell { padding-bottom: 34px; }
 .bio { color: var(--ink); margin-top: 13px; max-width: 64ch; }
 .bio p + p { margin-top: 12px; }
 .socials, .tags { display: flex; flex-wrap: wrap; gap: 5px 7px; list-style: none; padding: 0; margin: 12px 0 0; }
-.socials a, .pill-link, .listening-history, .footer a { color: var(--accent); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: .23em; }
+.socials a, .pill-link, .listening-history { color: var(--accent); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: .23em; }
 .socials a, .pill-link { display: inline-flex; align-items: center; gap: 6px; font-size: .875rem; }
 .socials a { border: 1px solid var(--line); padding: 3px 9px; border-radius: 5px; text-decoration: none; background: var(--paper); }
 .socials a:hover { background: var(--surface); border-color: var(--accent); }
-.pill-link:hover, .listening-history:hover, .footer a:hover { text-decoration-color: currentColor; }
+.pill-link:hover, .listening-history:hover { text-decoration-color: currentColor; }
 .socials svg, .pill-link svg { width: .95rem; height: .95rem; }
 .listening-card { display: flex; align-items: baseline; gap: 4px 12px; width: fit-content; max-width: calc(100% - 2 * var(--gutter)); margin: 10px var(--gutter) 0; padding-top: 6px; border-top: 1px solid var(--line); }
 .listening-icon { align-self: flex-start; color: var(--accent); line-height: 1.55; }
@@ -219,13 +223,28 @@ main > .section { border-top: 1px solid var(--line); padding: 25px var(--gutter)
 .entry summary { cursor: pointer; }
 .entry .muted { margin-top: 4px; }
 #contact-method { display: flex; flex-wrap: wrap; gap: 4px 16px; }
-.footer { background: var(--paper); border-top: 1px solid var(--line); color: var(--muted); font-size: .875rem; }
-.footer-links { padding-inline: var(--gutter); display: flex; justify-content: space-between; gap: 16px; padding-block: 16px 8px; }
+.footer { position: relative; background: var(--bg); }
+.back-to-top {
+  position: absolute;
+  inset-inline-end: max(var(--gutter), env(safe-area-inset-right));
+  inset-block-end: max(16px, env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #fff8ee66;
+  border-radius: 50%;
+  background: #17120fd9;
+  color: #fff8ee;
+  font: 1.2rem/1 var(--body);
+}
+.back-to-top:is(:hover, :focus-visible) { background: #17120f; border-color: #fff8ee; }
+.back-to-top:focus-visible { outline-color: #fff8ee; }
 .footer-landscape { position: relative; }
 .footer-landscape img { display: block; width: 100%; height: auto; min-height: 155px; object-fit: cover; }
-.footer-landscape::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, var(--paper), transparent 47%); }
+.footer-landscape::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, var(--bg), transparent 47%); }
 :root[data-theme="light"] .footer-landscape::after {
-  background: linear-gradient(to bottom, var(--paper), transparent 58%), #faf1e426;
+  background: linear-gradient(to bottom, var(--bg), transparent 58%);
 }
 .reading-progress { position: fixed; z-index: 10; inset: 0 0 auto; height: 2px; background: var(--accent); transform: scaleX(var(--read,0)); transform-origin: left; pointer-events: none; }
 .cursor-ring { width: 23px; height: 23px; position: fixed; z-index: 7; border: 1px solid var(--accent); border-radius: 100%; opacity: 0; pointer-events: none; }
