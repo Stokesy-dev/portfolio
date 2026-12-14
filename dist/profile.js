@@ -76,15 +76,15 @@ window.portfolio = {
     },
     {
       title: "CPCoach",
-      appUrl: "https://cp-coach-psi.vercel.app/demo",
+      appUrl: "https://cp-coach-psi.vercel.app/",
       category: "Full Stack",
       preview: {
-        image: "assets/projects/cpcoach.webp",
-        video: "assets/projects/cpcoach.mp4",
-        alt: "CPCoach’s guest demo with a practice recommendation, target rating, and topic history."
+        image: "assets/projects/cpcoach.webp?v=20261214-topic-practice",
+        video: "assets/projects/cpcoach.mp4?v=20261214-topic-practice",
+        alt: "CPCoach’s current topic-practice dashboard with topic filters and public Codeforces history."
       },
       description: "Get Codeforces practice problems tailored to your weak topics and difficulty level.",
-      details: "CPCoach analyzes Codeforces submissions to identify weak topics and recommend unsolved problems at an appropriate rating. Give feedback on a recommendation to adjust the next target. The guest demo uses sample submissions.",
+      details: "Enter a public Codeforces handle to see topic history and get an unsolved problem matched to your rating, or choose a topic to practise. Reviewing a problem can adjust your next target. Practice notes are stored in your browser.",
       stack: ["React", "TypeScript", "Express", "PostgreSQL"],
       repository: "https://github.com/Stokesy-dev/cp-coach"
     },
@@ -93,9 +93,9 @@ window.portfolio = {
       appUrl: "https://refbot-dlzd.onrender.com/",
       category: "Applied AI / RAG",
       preview: {
-        image: "assets/projects/refbot.webp",
-        video: "assets/projects/refbot.mp4",
-        alt: "RefBot’s current IFAB 2024/25 interface with a topic sidebar and ruling search."
+        image: "assets/projects/refbot.webp?v=20261214-demos",
+        video: "assets/projects/refbot.mp4?v=20261214-demos",
+        alt: "RefBot’s IFAB 2024/25 rulebook search and sample questions."
       },
       description: "Get football rulebook answers with page-level citations.",
       details: "RefBot searches the IFAB 2024/25 Laws of the Game using hybrid retrieval. Each cited passage links to its page in the rulebook PDF so you can check the source.",
