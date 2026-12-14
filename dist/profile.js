@@ -2,8 +2,11 @@
 window.portfolio = {
   name: "Soham Warad",
   location: "Pune, India",
-  bio: "I build full-stack web applications and add AI where it helps, from football rules Q&A with source citations to forecasting dashboards. I’m pursuing a B.Tech in Computer Science at MIT World Peace University.",
-  roles: ["Full-Stack Developer", "Applied AI Features", "React · TypeScript · Python"],
+  bio: [
+    "I’m Soham Warad, a final-year Computer Science student at MIT-WPU in Pune, specializing in AI and Data Science. I build full-stack applications with React, TypeScript, and Python, with a focus on backend engineering and applied AI.",
+    "I enjoy turning ideas into tools people can use. I’m interested in building reliable APIs, automating repetitive workflows, and using AI for features like search with source citations. I also contribute to open-source projects. I’m looking for a software engineering internship where I can contribute to a product and learn from the team building it."
+  ],
+  roles: ["Software Engineer · Backend & Applied AI"],
   email: "waradsoham04@gmail.com",
   resume: "assets/soham-warad-resume.pdf",
   listenBrainzUser: "sohamwarad",
@@ -50,7 +53,12 @@ window.portfolio = {
     alternateAvatar: "assets/yuta-okkotsu-pinterest.jpg",
     alternateAvatarAlt: "Yuta Okkotsu in a white uniform against a black background"
   },
-  stack: ["Python", "TypeScript", "React", "Node.js", "FastAPI", "PostgreSQL", "FAISS", "PyTorch", "Docker", "Git"],
+  stack: [
+    ["React", "TypeScript", "JavaScript", "Python", "C++", "SQL"],
+    ["Node.js", "Express", "FastAPI", "REST APIs", "PostgreSQL", "MySQL"],
+    ["RAG", "LLM APIs", "FAISS"],
+    ["Git", "GitHub Actions", "Docker", "pytest", "Jest"]
+  ],
   projects: [
     {
       title: "CloudForge",
