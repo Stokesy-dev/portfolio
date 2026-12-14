@@ -180,6 +180,7 @@ function initHero() {
     alternate = !alternate;
     if (profile.artwork.alternateAvatar) {
       avatarImage.src = alternate ? profile.artwork.alternateAvatar : profile.artwork.avatar;
+      avatarImage.alt = alternate ? profile.artwork.alternateAvatarAlt || "" : profile.artwork.avatarAlt;
     } else {
       avatar.classList.toggle("mono", alternate);
     }

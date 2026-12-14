@@ -67,8 +67,8 @@ main.shell { padding-bottom: 34px; }
 .site-nav .shortcut { color: var(--accent); font-size: .82em; }
 .site-nav button:disabled { opacity: .6; cursor: default; }
 .site-nav svg { width: .95rem; height: .95rem; }
-.cover { background: radial-gradient(ellipse at 34% 80%, #b7662e, #5f2d21 41%, #271c18 78%); height: clamp(180px, 30vw, 270px); position: relative; overflow: hidden; isolation: isolate; }
-.cover-image { position: absolute; inset: 0; background-position: center 52%; background-size: cover; animation: cover-pan 16s ease-in-out infinite alternate; }
+.cover { background: #0b0a0b; height: clamp(180px, 30vw, 270px); position: relative; overflow: hidden; isolation: isolate; }
+.cover-image { position: absolute; inset: 0; background-position: center 33%; background-size: cover; animation: cover-pan 16s ease-in-out infinite alternate; }
 .cover::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, transparent 58%, #1c110d49); }
 @keyframes cover-pan { from { transform: scale(1.015); } to { transform: scale(1.08) translate(-.8%, .7%); } }
 .cover-embers { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
