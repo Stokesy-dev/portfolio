@@ -44,10 +44,11 @@ window.portfolio = {
     { label: "X", icon: "x", url: "https://x.com/sohamwarad" }
   ],
   artwork: {
-    cover: "assets/desert-cover.jpg",
-    avatar: "assets/yuta-okkotsu-pinterest.jpg",
-    avatarAlt: "Yuta Okkotsu in a white uniform against a black background",
-    alternateAvatar: ""
+    cover: "assets/sukuna-banner.webp",
+    avatar: "assets/manga-avatar.webp",
+    avatarAlt: "Black-and-white manga avatar with tousled hair and a dark blazer",
+    alternateAvatar: "assets/yuta-okkotsu-pinterest.jpg",
+    alternateAvatarAlt: "Yuta Okkotsu in a white uniform against a black background"
   },
   stack: ["Python", "TypeScript", "React", "Node.js", "FastAPI", "PostgreSQL", "FAISS", "PyTorch", "Docker", "Git"],
   projects: [
