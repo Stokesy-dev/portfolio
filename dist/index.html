@@ -8,10 +8,10 @@
   <title>Soham Warad · Portfolio</title>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('portfolio-theme') || 'light'; } catch {}</script>
   <link rel="icon" href="assets/manga-favicon.png" type="image/png" sizes="64x64">
-  <link rel="stylesheet" href="style.css?v=20261214-manga">
-  <script src="profile.js?v=20261214-manga" defer></script>
+  <link rel="stylesheet" href="style.css?v=20261214-profile">
+  <script src="profile.js?v=20261214-backend-ai" defer></script>
   <script src="assets/vendor/cuelume-0.1.2.js" defer></script>
-  <script src="app.js?v=20261214-manga" defer></script>
+  <script src="app.js?v=20261214-profile" defer></script>
 </head>
 <body id="home">
   <a class="skip" href="#main">Skip to content</a>
@@ -43,7 +43,7 @@
         <div class="avatar" id="avatar"><img alt="Black-and-white manga avatar with tousled hair and a dark blazer" width="120" height="120" src="assets/manga-avatar.webp"></div>
         <div class="intro">
           <h1 id="name">Soham Warad</h1>
-          <p class="role-line"><span id="role" aria-hidden="true">Full-Stack Developer</span><span class="sr-only" id="role-accessible">Full-Stack Developer</span></p>
+          <p class="role-line"><span id="role" aria-hidden="true">Software Engineer · Backend &amp; Applied AI</span><span class="sr-only" id="role-accessible">Software Engineer · Backend &amp; Applied AI</span></p>
         </div>
         <div class="profile-glyphs" aria-hidden="true">
           <span class="profile-glyph" data-icon="code"></span>
@@ -79,12 +79,12 @@
 
     <section class="section" id="about" aria-labelledby="about-title">
       <div class="section-heading"><h2 id="about-title">About</h2></div>
-      <p class="bio" id="bio"></p>
+      <div class="bio" id="bio"></div>
     </section>
 
     <section class="section reveal" id="stack" aria-labelledby="stack-title">
       <div class="section-heading"><h2 id="stack-title">Skills</h2></div>
-      <ul class="skill-list" id="stack-track" role="list"></ul>
+      <div class="skill-groups" id="stack-track"></div>
       <p class="sample-note" id="stack-note" hidden>Sample tools</p>
     </section>
 

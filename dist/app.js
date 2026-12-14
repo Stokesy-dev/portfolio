@@ -133,9 +133,9 @@ if (coverImage) coverImage.style.backgroundImage = "url(" + JSON.stringify(new U
 function initHero() {
   const displayName = profile.name || "Your Name";
   $("#name").textContent = displayName;
-  if (profile.bio) {
-    $("#bio").textContent = profile.bio;
-    $('meta[name="description"]').content = profile.bio;
+  if (profile.bio.length) {
+    $("#bio").append(...profile.bio.map(paragraph => make("p", "", paragraph)));
+    $('meta[name="description"]').content = profile.bio[0];
   }
   if (profile.location) {
     $("#location").textContent = profile.location;
@@ -281,11 +281,13 @@ function initHero() {
   }
 
   const stackColors = ["#83b8f8", "#c195ed", "#e8a873", "#90cbaa", "#eac669"];
-  const skillList = $("#stack-track");
-  profile.stack.forEach((item, index) => {
-    const chip = make("li", "", item);
-    chip.style.setProperty("--chip", stackColors[index % stackColors.length]);
-    skillList.append(chip);
+  const skills = $("#stack-track");
+  profile.stack.forEach((group, index) => {
+    const list = make("ul", "skill-list");
+    list.setAttribute("role", "list");
+    list.style.setProperty("--chip", stackColors[index % stackColors.length]);
+    list.append(...group.map(item => make("li", "", item)));
+    skills.append(list);
   });
   $("#stack").hidden = !profile.stack.length;
   $("#stack-note").hidden = !profile.sampleStack;
